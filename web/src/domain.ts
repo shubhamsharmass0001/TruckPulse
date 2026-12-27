@@ -95,3 +95,12 @@ export async function send(path: string, body?: object) {
   if (!r.ok)
     throw Error("Action failed. Check the current status and required fields.");
 }
+
+export const scenarios = [
+  "Normal",
+  "Spike",
+  "Overheating",
+  "Oil pressure",
+  "Battery",
+  "GPS loss",
+];

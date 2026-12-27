@@ -2,7 +2,8 @@ import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const b = await chromium.launch({ executablePath: process.env.BROWSER });
 try {
-  const p = await b.newPage();
+  const p = await b.newPage({ reducedMotion: "reduce" });
+  p.setDefaultTimeout(12000);
   const errors = [];
   p.on("pageerror", (e) => {
     errors.push(e.message);
@@ -12,6 +13,14 @@ try {
   await p.goto(process.env.URL || "http://127.0.0.1:5173");
   await p.locator("canvas").waitFor();
   await p.evaluate(() => document.fonts.ready);
+  await p.getByRole("button", { name: "Play animation" }).waitFor();
+  const snap = (name) =>
+    p.screenshot({ path: "../docs/screenshots/depot-" + name + ".png" });
+  const canvas = p.locator("canvas");
+  const pixels = () => canvas.evaluate((el) => el.toDataURL());
+  const tag = p.locator('[data-truck="TP-101"]');
+  await tag.waitFor({ state: "attached" });
+  assert.equal(await p.locator("[data-truck]").count(), 12);
   for (const [width, height] of [
     [1440, 900],
     [1024, 768],
@@ -19,7 +28,17 @@ try {
   ]) {
     await p.setViewportSize({ width, height });
     await p.waitForTimeout(800);
-    await p.screenshot({ path: "../docs/screenshots/depot-" + width + ".png" });
+    await snap(width);
+    assert.ok(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    if (width === 390) {
+      await p.locator(".compactActions select").waitFor();
+      await click("Toggle fleet list");
+      await click("Toggle fleet list");
+    }
     console.log(
       width,
       await p.evaluate(() => document.documentElement.scrollWidth),
@@ -27,9 +46,41 @@ try {
   }
   await p.setViewportSize({ width: 1440, height: 900 });
   await p.waitForTimeout(600);
-  await p.mouse.click(665, 448);
-  assert.match(await p.locator("dialog").innerText(), /TP-101/);
-  await p.keyboard.press("Escape");
+  // Click the cab at its projected roof position, then check that the
+  // renderer resolves the right 3D object through its depth buffer.
+  const pickTruck = async () => {
+    const point = await tag.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return [r.left + r.width / 2, r.bottom + 3];
+    });
+    await p.mouse.click(...point);
+    assert.match(await p.locator("dialog").innerText(), /TP-101/);
+    await p.keyboard.press("Escape");
+  };
+  await pickTruck();
+  await click("Watch loading bay");
+  await p.waitForTimeout(400);
+  await snap("loading");
+  const still = await pixels();
+  await p.waitForTimeout(350);
+  assert.ok(still === (await pixels()), "Reduced motion should hold the scene");
+  await click("Change animation speed");
+  assert.equal(
+    await p.locator(".yardPlayback button").last().textContent(),
+    "2×",
+  );
+  await click("Play animation");
+  await p.waitForTimeout(760);
+  assert.ok(
+    still !== (await pixels()),
+    "Forklift motion should change the canvas",
+  );
+  await click("Pause animation");
+  await click("Reset camera");
+  await click("Follow truck");
+  await p.waitForTimeout(300);
+  await pickTruck();
+  console.log("PASS reduced motion, pause, speed, bay and cab picking");
   await p.mouse.move(615, 385);
   await p.mouse.down();
   await p.mouse.move(680, 430, { steps: 4 });
@@ -51,8 +102,15 @@ try {
   await click("Inspect truck");
   await p.locator("dialog").waitFor();
   await p.keyboard.press("Escape");
+  await click("Reset camera");
+  const phase = await tag.getAttribute("data-phase");
   await click("View GPS map");
   await p.locator(".pin").first().waitFor();
+  await click("3D depot");
+  await p.waitForFunction(
+    () => document.querySelector('[data-truck="TP-101"]')?.dataset.phase,
+  );
+  assert.equal(await tag.getAttribute("data-phase"), phase);
   assert.deepEqual(errors, []);
   console.log("PASS depot and GPS navigation");
 } finally {

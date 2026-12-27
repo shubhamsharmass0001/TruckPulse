@@ -37,6 +37,7 @@ import {
   steps,
   actions,
   colors,
+  scenarios,
   statuses,
 } from "./domain";
 import { FleetMap } from "./Map";
@@ -52,14 +53,6 @@ const pages = [
   "3D depot",
 ];
 const nav = [MapPinned, Wrench, FlaskConical, SlidersHorizontal, Warehouse];
-const scenarios = [
-  "Normal",
-  "Spike",
-  "Overheating",
-  "Oil pressure",
-  "Battery",
-  "GPS loss",
-];
 function Badge({ v }: { v: Vehicle }) {
   const Icon = [CheckCircle2, TriangleAlert, OctagonAlert, RadioTower][v.level];
   return (
@@ -282,6 +275,7 @@ function Detail({ v, s, close }: { v: Vehicle; s: Fleet; close: () => void }) {
   );
 }
 function App() {
+  const yardTime = useRef(new Map<string, number>());
   const [s, set] = useState<Fleet>(),
     [online, live] = useState(false),
     [error, fail] = useState(""),
@@ -461,6 +455,7 @@ function App() {
         <div className="body">
           {page === 4 && (
             <Depot
+              timeline={yardTime.current}
               fleet={all}
               issues={issues}
               s={s}

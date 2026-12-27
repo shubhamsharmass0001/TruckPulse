@@ -23,6 +23,8 @@ export function FleetMap({
     );
     if (pts.length) {
       map.current?.fitBounds(L.latLngBounds(pts), {
+        // The depot can replace this view while Leaflet is fitting its pins.
+        animate: false,
         padding: [32, 32],
         maxZoom: 13,
       });

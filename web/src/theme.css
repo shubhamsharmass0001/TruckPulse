@@ -538,7 +538,7 @@ dialog::backdrop {
 .progressTrack .reached {
   color: var(--blue);
 }
-.uncluttered > *:not(canvas, .yardCamera) {
+.uncluttered > *:not(canvas, .yardCamera, .yardTag, .yardPlayback) {
   display: none;
 }
 .uncluttered .yardCamera {
@@ -753,4 +753,208 @@ header {
     border-radius: 10px;
     font-size: 12px;
   }
+}
+.yardTag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: #254482;
+  pointer-events: none;
+  white-space: nowrap;
+  width: max-content;
+}
+.yardTag:not([hidden]):has(span)::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  top: calc(100% - 37px);
+  border-left: 1.5px solid currentColor;
+}
+.yardTag span {
+  transform: translateX(var(--tag-offset, 0px));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 9px;
+  margin: 2px auto;
+  background: #fffffffa;
+  font-size: 11px;
+  font-weight: 750;
+  border-radius: 8px;
+  border: 1px solid #ffffff88;
+  box-shadow: 0 3px 12px #19387230;
+}
+.yardTag span svg.lucide {
+  width: 14px;
+  height: 14px;
+}
+.yardTag.faultTag span {
+  color: white;
+}
+.yardTag.faultTag:has([data-effect="heat"])::after,
+.yardTag.faultTag:has([data-effect="oil"])::after {
+  top: calc(100% - 58px);
+}
+.depot .watchBay {
+  padding: 0;
+  font-size: 12px;
+  color: var(--blue);
+  background: none;
+}
+.watchBay svg.lucide {
+  width: 15px;
+}
+.compactActions {
+  display: flex;
+}
+.compactActions select {
+  display: none;
+}
+.compactActions button {
+  flex: 1;
+}
+@media (max-width: 950px), (max-height: 660px) {
+  .compactActions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .compactActions select {
+    display: block;
+    width: 46%;
+    font-size: 12px;
+    color: var(--blue);
+    font-weight: 700;
+    padding: 6px;
+    border: 1px solid #ccd8f6;
+    background: #f4f7ff;
+    border-radius: 8px;
+  }
+  .compactActions button {
+    flex: 1;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 1150px) {
+  .yardTag span {
+    font-size: 10px;
+    gap: 3px;
+    padding: 4px 6px;
+  }
+}
+.depot .yardPlayback {
+  position: absolute;
+  left: calc(min(640px, 54vw) + 29px);
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px;
+  text-align: left;
+}
+.yardPlayback b,
+.yardPlayback small {
+  display: block;
+  font-size: 11px;
+}
+.yardPlayback button {
+  background: var(--light);
+  color: var(--blue);
+  min-width: 40px;
+  height: 34px;
+}
+.yardPlayback button:first-child {
+  background: var(--blue);
+  color: white;
+  min-width: 34px;
+}
+.yardPlayback button svg {
+  fill: currentColor;
+  width: 15px;
+  height: 15px;
+}
+.yardScenario {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.yardScenario label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.yardScenario label svg {
+  width: 14px;
+}
+.yardScenario select {
+  font-size: 12px;
+  max-width: 60%;
+  flex: 1;
+  color: var(--blue);
+  font-weight: 700;
+  background: #eef3ff;
+  padding: 6px;
+  border: 1px solid #d4defa;
+  border-radius: 8px;
+}
+.yardScenario button {
+  font-size: 10px;
+  padding: 4px;
+}
+.yardRight .readings {
+  margin-bottom: 9px;
+}
+.yardRight {
+  max-height: calc(100dvh - 260px);
+}
+.yardList {
+  max-height: min(33vh, calc(100dvh - 555px));
+}
+@media (min-width: 951px) and (max-width: 1190px) {
+  .depot .yardPlayback {
+    left: calc(58vw + 24px);
+  }
+  .yardPlayback div {
+    display: none;
+  }
+}
+@media (max-width: 950px), (max-height: 660px) {
+  .depot .yardPlayback {
+    top: 188px;
+    bottom: auto;
+    left: 12px;
+    gap: 4px;
+    padding: 4px;
+  }
+  .yardPlayback div {
+    display: none;
+  }
+  .yardPlayback button {
+    height: 30px;
+  }
+  .yardList {
+    max-height: 34dvh;
+  }
+}
+@media (max-width: 740px) {
+  .depot .yardPlayback {
+    top: 158px;
+    left: 9px;
+  }
+  .yardList {
+    max-height: 25dvh;
+  }
+}
+.uncluttered > .yardTag:not([hidden]) {
+  display: block;
+}
+.depot.uncluttered > .yardPlayback {
+  display: flex;
+  left: 14px;
+  top: auto;
+  bottom: 14px;
 }

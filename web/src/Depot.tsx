@@ -1,5 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import {
+  Pause,
+  Play,
+  Zap,
+  Thermometer,
+  Droplet,
+  RadioTower,
+  CirclePause,
+  Forklift,
+  Navigation,
+  SlidersHorizontal,
   Plus,
   Minus,
   RotateCw,
@@ -17,18 +27,27 @@ import {
   Warehouse,
   PanelBottomOpen,
 } from "lucide-react";
-import { Fleet, Vehicle, clock, statuses, steps } from "./domain";
-import { model, positions } from "./depotModel";
-import { renderYard } from "./renderYard";
+import {
+  Fleet,
+  Vehicle,
+  clock,
+  scenarios,
+  send,
+  statuses,
+  steps,
+} from "./domain";
+import { bays, hold, indicators, offsets, pose } from "./yardMotion";
+import { renderer } from "./renderYard";
 const initial = {
   yaw: Math.PI / 4,
   zoom: 1,
   x: 0,
   y: 0,
   targetX: 0,
-  targetZ: 0,
+  targetZ: 0.6,
 };
 export function Depot({
+  timeline,
   fleet,
   issues,
   s,
@@ -41,6 +60,7 @@ export function Depot({
   groups,
   map,
 }: {
+  timeline: Map<string, number>;
   fleet: Vehicle[];
   issues: Vehicle[];
   s: Fleet;
@@ -58,8 +78,21 @@ export function Depot({
     [tab, setTab] = useState(0),
     [sheet, setSheet] = useState(false);
   const view = useRef({ ...initial });
-  const draw = useRef<(fast?: boolean) => void>(() => {});
-  const signature = fleet.map((v) => v.id + v.level + v.lost).join(",");
+  const [playing, play] = useState(
+    () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  const [rate, setRate] = useState(1);
+  const [follow, setFollow] = useState("");
+  const tags = useRef<(HTMLDivElement | null)[]>([]);
+  const [phases, setPhases] = useState<string[]>([]);
+  const signature = fleet.map((v) => v.id).join(",");
+  const signals = fleet.map(indicators);
+  const latest = useRef({ fleet, signals, playing, rate, follow, open });
+  latest.current = { fleet, signals, playing, rate, follow, open };
+  const dirty = useRef(true);
+  useEffect(() => {
+    dirty.current = true;
+  }, [fleet, playing, rate, follow, focus]);
   const current = fleet.find((v) => v.id === selected) ?? issues[0] ?? fleet[0];
   const index = fleet.indexOf(current);
   const ticket =
@@ -68,36 +101,128 @@ export function Depot({
     current.tickets[0];
   function update(params: Partial<typeof initial>) {
     Object.assign(view.current, params);
-    draw.current();
+    if (params === initial) setFollow("");
+    dirty.current = true;
   }
   function zoom(factor: number) {
     update({ zoom: Math.max(0.39, Math.min(2.9, view.current.zoom * factor)) });
   }
   function center(i: number) {
-    const [targetX, targetZ] = positions[i];
-    choose(fleet[i].id);
-    update({ zoom: 1.24, x: 0, y: 0, targetX, targetZ });
+    const id = fleet[i].id;
+    choose(id);
+    setFollow(id);
+    update({ zoom: 1.16, x: -0.03, y: 0, yaw: initial.yaw });
   }
-  const select = useRef(open);
-  select.current = open;
+  function dockCamera() {
+    setFollow("");
+    choose(current.id);
+    update({
+      yaw: 2.22,
+      targetX: bays[index],
+      targetZ: -9.6,
+      zoom: 1.75,
+      x: -0.02,
+      y: 0.025,
+    });
+  }
+  function changeScenario(scenario: string) {
+    center(index);
+    send("/api/control/" + current.id + "/" + encodeURIComponent(scenario));
+  }
   useEffect(() => {
-    const el = canvas.current!,
-      parts = model(fleet);
-    let pick: (x: number, y: number) => number = () => -1,
-      frame = 0;
-    draw.current = (fast = false) => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        if (el.clientWidth && el.clientHeight)
-          pick = renderYard(el, parts, fleet, view.current, fast);
+    const el = canvas.current!;
+    const scene = renderer(el);
+    let wasPlaying = false;
+    let frame = 0,
+      last = 0,
+      time = 0,
+      phaseKey = "";
+    const tick = (now: number) => {
+      frame = requestAnimationFrame(tick);
+      const state = latest.current;
+      if (document.hidden || !el.clientWidth || !el.clientHeight) {
+        last = 0;
+        return;
+      }
+      if (!dirty.current && (!state.playing || now - last < 32)) return;
+      const delta =
+        last && state.playing && wasPlaying
+          ? Math.min((now - last) / 1000, 0.12) * state.rate
+          : 0;
+      last = now;
+      wasPlaying = state.playing;
+      time += delta;
+      dirty.current = false;
+      const poses = state.fleet.map((v, i) => {
+        const seconds =
+          (timeline.get(v.id) ?? offsets[i]) + (hold(v) ? 0 : delta);
+        timeline.set(v.id, seconds);
+        return pose(bays[i], seconds);
+      });
+      const tracked = state.fleet.findIndex((v) => v.id === state.follow);
+      const viewNow = view.current;
+      if (tracked >= 0) {
+        const truck = poses[tracked].truck;
+        viewNow.targetX = truck.x;
+        viewNow.targetZ = truck.z;
+      }
+      const points = scene.render(
+        viewNow,
+        !!drag,
+        state.fleet,
+        poses,
+        state.signals,
+        time,
+      );
+      const labels = poses.map((p, i) => hold(state.fleet[i]) || p.phase);
+      if (labels.join() !== phaseKey) {
+        phaseKey = labels.join();
+        setPhases(labels);
+      }
+      const width = el.clientWidth;
+      const height = el.clientHeight;
+      points.forEach(({ left, top, show }, i) => {
+        const tag = tags.current[i];
+        if (!tag) return;
+        tag.hidden =
+          !show || left < 0 || left > width || top < 0 || top > height;
+        if (!tag.hidden) {
+          // Keep the full fault text clear of the camera rail even as
+          // a truck passes near the edge of the usable viewport.
+          const rail =
+            width < 741
+              ? width - 52
+              : width < 951 || height <= 660
+                ? width - 58
+                : width - Math.min(358, Math.max(276, width * 0.24)) - 78;
+          const inset = width < 1150 ? 76 : 92;
+          const maxX = top < 490 && left < rail ? rail : width;
+          const shift = Math.max(
+            -inset + 8,
+            Math.min(
+              inset - 8,
+              Math.max(inset - left, Math.min(0, maxX - left - inset)),
+            ),
+          );
+          tag.style.setProperty("--tag-offset", Math.round(shift) + "px");
+          tag.style.transform =
+            "translate3d(" +
+            Math.round(left) +
+            "px," +
+            Math.round(top) +
+            "px,0) translate(-50%, -100%)";
+        }
       });
     };
-    const resize = new ResizeObserver(() => draw.current());
+    const resize = new ResizeObserver(() => {
+      dirty.current = true;
+    });
     resize.observe(el);
+    frame = requestAnimationFrame(tick);
     let drag: { x: number; y: number; dx: number; dy: number } | undefined;
     const hit = (e: PointerEvent) => {
       const r = el.getBoundingClientRect();
-      return pick(e.clientX - r.left, e.clientY - r.top);
+      return scene.pick(e.clientX - r.left, e.clientY - r.top);
     };
     el.onpointerdown = (e) => {
       el.setPointerCapture(e.pointerId);
@@ -110,25 +235,28 @@ export function Depot({
     };
     el.onpointermove = (e) => {
       if (!drag) {
-        const v = fleet[hit(e)];
+        const v = latest.current.fleet[hit(e)];
         el.style.cursor = v ? "pointer" : "grab";
         el.title = v ? v.id + " · " + v.route : "Drag to pan";
         return;
       }
       view.current.x = drag.dx + (e.clientX - drag.x) / el.clientWidth;
       view.current.y = drag.dy + (e.clientY - drag.y) / el.clientHeight;
-      draw.current(true);
+      setFollow("");
+      dirty.current = true;
     };
     el.onpointerup = (e) => {
-      const v = fleet[hit(e)];
-      if (drag && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5 && v)
-        select.current(v.id);
+      const v = latest.current.fleet[hit(e)];
+      if (drag && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5 && v) {
+        if (latest.current.follow !== v.id) setFollow("");
+        latest.current.open(v.id);
+      }
       drag = undefined;
-      draw.current();
+      dirty.current = true;
     };
     el.onpointercancel = () => {
       drag = undefined;
-      draw.current();
+      dirty.current = true;
     };
     const wheel = (e: WheelEvent) => {
       e.preventDefault();
@@ -165,6 +293,85 @@ export function Depot({
           if (e.key === "Home") update(initial);
         }}
       />
+      {fleet.map((v, i) => {
+        const signs = signals[i];
+        const critical = signs.some(
+          (s) => s.kind === "heat" || s.kind === "oil",
+        );
+        const phase = phases[i];
+        const travelling = phase === "Reversing" || phase === "Departing";
+        const Icon = hold(v)
+          ? CirclePause
+          : travelling
+            ? Navigation
+            : phase === "Loading" || phase === "Unloading"
+              ? Forklift
+              : Truck;
+        return (
+          <div
+            key={v.id}
+            ref={(el) => {
+              tags.current[i] = el;
+            }}
+            data-truck={v.id}
+            data-phase={phase}
+            className={"yardTag" + (signs.length ? " faultTag" : "")}
+            style={{
+              color: signs[0]?.color,
+              paddingBottom: critical ? 58 : 37,
+            }}
+          >
+            {signs.map(({ kind, text, color }) => {
+              const Symbol =
+                kind === "battery"
+                  ? Zap
+                  : kind === "heat"
+                    ? Thermometer
+                    : kind === "oil"
+                      ? Droplet
+                      : kind === "gps"
+                        ? RadioTower
+                        : CirclePause;
+              return (
+                <span
+                  key={text}
+                  style={{ background: color }}
+                  data-effect={kind}
+                >
+                  <Symbol />
+                  {v.id} · {text}
+                </span>
+              );
+            })}
+            {!signs.length && (v === current || travelling || hold(v)) && (
+              <span>
+                <Icon />
+                {v.id} · {phase}
+              </span>
+            )}
+          </div>
+        );
+      })}
+      <section className="yardPlayback" aria-label="Depot animation">
+        <button
+          onClick={() => play(!playing)}
+          aria-label={playing ? "Pause animation" : "Play animation"}
+          title={playing ? "Pause animation only" : "Play animation"}
+        >
+          {playing ? <Pause /> : <Play />}
+        </button>
+        <div>
+          <b>{playing ? "Yard motion" : "Yard paused"}</b>
+          <small>Illustrative</small>
+        </div>
+        <button
+          onClick={() => setRate(rate === 1 ? 2 : rate === 2 ? 0.5 : 1)}
+          aria-label="Change animation speed"
+          title="Change animation speed"
+        >
+          {rate}×
+        </button>
+      </section>
       <div className="yardStats">
         {["Total vehicles", "Moving", "Needs attention", "Open work"].map(
           (name, i) => {
@@ -205,7 +412,7 @@ export function Depot({
         <section>
           <b>Fleet overview</b>
           <p>Simulated telemetry · Traccar</p>
-          <small>Depot positions are illustrative.</small>
+          <small>Yard motion is illustrative.</small>
           <button onClick={map}>
             <MapPinned />
             View GPS map
@@ -266,6 +473,7 @@ export function Depot({
               "Rotate right",
               () => update({ yaw: view.current.yaw + Math.PI / 8 }),
             ],
+            [Forklift, "Watch loading bay", dockCamera],
             [House, "Reset camera", () => update(initial)],
             [
               focus ? Minimize : Maximize,
@@ -312,7 +520,9 @@ export function Depot({
           <span className={"tone" + current.level}>
             {statuses[current.level]}
           </span>
-          <span>{current.lost ? "GPS stale" : "GPS online"}</span>
+          <span title={"Last GPS fix " + clock(current.gps?.ts) + " IST"}>
+            {current.lost ? "GPS stale" : "GPS online"}
+          </span>
           <span>{current.paused ? "Paused" : "Simulated"}</span>
         </div>
         <div className="readings">
@@ -337,7 +547,30 @@ export function Depot({
             </div>
           ))}
         </div>
-        <label>Diagnostics</label>
+        <div className="yardScenario">
+          <label htmlFor="yardScenario">
+            <SlidersHorizontal /> Simulate
+          </label>
+          <select
+            id="yardScenario"
+            aria-label={"Simulate fault on " + current.id}
+            value={current.scenario}
+            onChange={(e) => changeScenario(e.target.value)}
+          >
+            {scenarios.map((name) => (
+              <option key={name} value={name}>
+                {name === "Normal"
+                  ? "Normal readings"
+                  : name === "Spike"
+                    ? "Brief spike"
+                    : name}
+              </option>
+            ))}
+          </select>
+          {current.paused && (
+            <button onClick={() => changeScenario("Resume")}>Resume</button>
+          )}
+        </div>
         <div className="eventLine">
           Battery<em>{current.stale ? "—" : current.engine?.battery + " V"}</em>
         </div>
@@ -346,10 +579,25 @@ export function Depot({
           <em>{current.stale ? "—" : current.engine?.rpm + " rpm"}</em>
         </div>
         <div className="eventLine">
-          Last GPS fix<em>{clock(current.gps?.ts)} IST</em>
+          <button
+            className="watchBay"
+            onClick={dockCamera}
+            title="Watch this loading bay"
+          >
+            <Forklift />
+            Bay camera
+          </button>
+          <em>{phases[index]}</em>
         </div>
         <div className="row">
-          <button onClick={() => center(index)}>Locate in depot</button>
+          <button
+            aria-pressed={follow === current.id}
+            onClick={() =>
+              follow === current.id ? setFollow("") : center(index)
+            }
+          >
+            {follow === current.id ? "Stop following" : "Follow truck"}
+          </button>
           <button className="primary" onClick={() => open(current.id)}>
             Inspect truck
             <ChevronRight />
@@ -411,9 +659,29 @@ export function Depot({
           ))}
           {!items.length && <p>No matching vehicles</p>}
         </div>
-        <button className="queueAction" onClick={() => open(current.id)}>
-          Inspect {current.id} <ChevronRight />
-        </button>
+        <div className="compactActions">
+          <select
+            aria-label={"Simulate on " + current.id}
+            value={current.scenario}
+            onChange={(e) => {
+              changeScenario(e.target.value);
+              setSheet(false);
+            }}
+          >
+            {scenarios.map((name) => (
+              <option key={name} value={name}>
+                {name === "Normal"
+                  ? "Simulate fault"
+                  : name === "Spike"
+                    ? "Brief spike"
+                    : name}
+              </option>
+            ))}
+          </select>
+          <button className="queueAction" onClick={() => open(current.id)}>
+            Inspect {current.id} <ChevronRight />
+          </button>
+        </div>
       </section>
       <section className="yardBottom">
         <div>
