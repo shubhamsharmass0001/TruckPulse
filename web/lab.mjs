@@ -17,6 +17,22 @@ try {
     await p.getByText("Run historical inference").click();
     await p.getByText(/Predicted class/).waitFor();
     assert.match(text, /5045 held-out/);
+    if (text.includes("TP2")) {
+      await panel.locator("summary").click();
+      await p.getByText(/· Selected/).waitFor();
+      for (const label of [
+        "Random forest",
+        "Logistic regression",
+        "Two-stage CatBoost",
+        "CatBoost",
+        "Reactive proxy",
+      ]) {
+        assert.ok((await panel.locator("details").innerText()).includes(label));
+      }
+      assert.match(await panel.innerText(), /False alarms/);
+      assert.match(await panel.innerText(), /Missed failures/);
+      console.log("PASS validation table and alarm counts");
+    }
     await p.screenshot({ path: "../docs/screenshots/lab.png", fullPage: true });
     console.log(
       "PASS trained replay",

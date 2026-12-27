@@ -1,0 +1,21 @@
+#!/bin/bash
+# Check the selected artifact and every replay before restarting a service.
+. scripts/env
+.local/venv/bin/python -m unittest discover -s ml
+.local/venv/bin/python - <<'PY'
+import json
+from fastapi.testclient import TestClient
+from ml.app import app, bundle
+from ml.decision import select
+from pathlib import Path
+client=TestClient(app)
+r=client.get('/metadata')
+assert r.status_code==200, r.text
+report=r.json()
+assert report['selection']==select(report['validation'])
+assert report['metrics']==json.loads(Path('docs/metrics.json').read_text())['metrics']
+for i,row in enumerate(report['replay']):
+    out=client.post('/predict',json={'id':row['id']})
+    assert out.status_code==200 and out.json()['prediction']==bundle['offline'][i]
+print('Verified',report['model'],len(report['replay']),'historical decisions')
+PY
