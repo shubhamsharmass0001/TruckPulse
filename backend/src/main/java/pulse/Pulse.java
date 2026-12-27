@@ -49,6 +49,10 @@ public class Pulse extends TextWebSocketHandler implements WebSocketConfigurer {
     clients.remove(s);
   }
 
+  void refresh() {
+    dirty.set(true);
+  }
+
   @Scheduled(fixedDelay = 500)
   public void notifyClients() {
     if (dirty.getAndSet(false))
@@ -93,12 +97,15 @@ public class Pulse extends TextWebSocketHandler implements WebSocketConfigurer {
 select json_build_object('now',extract(epoch from now())::bigint,
 'fleet',(select json_agg(x order by id) from (
 select f.*,
-(select max(e.ts) from samples e where e.id=f.id and e.kind='engine'
+(select scenario from controls c where c.id=f.id and scenario<>'Normal' and action not in ('Pause','Resume') order by seq desc limit 1) replay,
+(select max(e.ts) from samples e where e.id=f.id and not e.late and e.kind='engine'
 and e.ts >= extract(epoch from now())::bigint-30 and exists
-(select 1 from samples g where g.id=e.id and g.kind='gps' and g.ts=e.ts)) paired,
-(select json_agg(payload order by ts) from (select ts,payload from samples where id=f.id and kind='engine' order by ts desc limit 30)s) history,
-(select payload from samples where id=f.id and kind='gps' order by ts desc limit 1) gps
+(select 1 from samples g where g.id=e.id and not g.late and g.kind='gps' and g.ts=e.ts)) paired,
+(select json_agg(payload order by ts) from (select ts,payload from samples where id=f.id and not late and kind='engine' order by ts desc limit 30)s) history,
+(select payload from samples where id=f.id and not late and kind='gps' order by ts desc limit 1) gps
 from fleet f where seeded)x),
+'visits',coalesce((select json_agg(v order by starts) from (
+select v.*, (select json_agg(t.ticket order by t.ticket) from visit_tasks t where t.visit=v.num) tasks from visits v)v),'[]'),
 'tickets',coalesce((select json_agg(t order by num desc) from tickets t),'[]'),
 'events',coalesce((select json_agg(a order by seq desc) from audit a),'[]'))::text
 """,
@@ -157,69 +164,78 @@ from fleet f where seeded)x),
           .put("oil", number(raw, "oil", 0, 20))
           .put("battery", number(raw, "battery", 0, 40))
           .put("rpm", number(raw, "rpm", 0, 6000));
+      if (raw.has("fuel")) data.put("fuel", number(raw, "fuel", 0, 150));
     }
     check(ts > 0 && ts <= now() + 5);
     data.put("ts", ts);
     lock(id);
-    if (db.update(
-            "insert into samples values(?,?,?,?::jsonb) on conflict do nothing",
-            id,
-            ts,
-            kind,
-            data.toString())
-        == 0) return;
-    if (ts < now() - 8
-        || db.queryForObject(
-                "select max(ts) from samples where id=? and kind=?", Long.class, id, kind)
-            > ts) return;
-    if (kind.equals("engine")) {
-      for (var rule : Rule.values()) {
-        var values =
-            db.queryForList(
-                "select ts,(payload->>?)::float8 val from samples where id=? and kind='engine' and"
-                    + " ts>=? order by ts desc",
-                rule.sensor,
+    Long newest =
+        db.queryForObject(
+            "select max(ts) from samples where id=? and kind=? and not late", Long.class, id, kind);
+    boolean late = ts < now() - 8 || newest != null && ts < newest;
+    boolean duplicate =
+        db.update(
+                "insert into samples(id,ts,kind,payload,late) values(?,?,?,?::jsonb,?) on conflict"
+                    + " do nothing",
                 id,
-                ts - 8);
-        var first = values.getLast();
-        long since = (long) first.get("ts");
-        if (values.size() < 3 || ts - since < 4) continue;
-        boolean bad = true, good = true;
-        long prev = ts;
-        for (var v : values) {
-          long t = (long) v.get("ts");
-          if (prev - t > 4) {
-            bad = good = false;
-            break;
-          }
-          double x = (double) v.get("val");
-          bad &= rule.bad(x);
-          good &= rule.good(x);
-          prev = t;
-          if (ts - t >= 4 && t < (long) values.get(1).get("ts")) {
-            since = t;
-            break;
-          }
-        }
-        if (bad || good)
-          incident(
-              id,
-              rule.label,
-              bad,
-              since,
-              ts,
-              data.get(rule.sensor)
-                  + " "
-                  + rule.unit
-                  + " · "
-                  + rule.limit
-                  + " · "
-                  + (ts - since)
-                  + " s");
+                ts,
+                kind,
+                data.toString(),
+                late)
+            == 0;
+    if (duplicate || late) {
+      db.update(
+          """
+          insert into deliveries(id,kind,duplicate_count,late_count) values(?,?,?,?)
+          on conflict(id,kind) do update set
+          duplicate_count=deliveries.duplicate_count+excluded.duplicate_count,
+          late_count=deliveries.late_count+excluded.late_count
+          """,
+          id,
+          kind,
+          duplicate ? 1 : 0,
+          duplicate ? 0 : 1);
+      return;
+    }
+    if (kind.equals("engine")) {
+      var history =
+          db.query(
+              """
+              select ts, payload from samples where id=? and kind='engine' and not late
+              order by ts desc limit 5
+              """,
+              (rs, i) -> {
+                try {
+                  return mapper.readTree(rs.getString("payload"));
+                } catch (Exception e) {
+                  throw new IllegalStateException(e);
+                }
+              },
+              id);
+      for (var rule : Rule.values()) {
+        int count = rule.confirm(history);
+        if (count == 0) continue;
+        long since = history.get(Math.abs(count) - 1).get("ts").asLong();
+        incident(
+            id,
+            rule.label,
+            count > 0,
+            since,
+            ts,
+            data.get(rule.sensor)
+                + " "
+                + rule.unit
+                + " · "
+                + (count > 0 ? rule.limit : "recovered")
+                + " · "
+                + Math.abs(count)
+                + " readings · "
+                + (ts - since)
+                + " s");
       }
       Long last =
           db.queryForObject(
-              "select max(ts) from samples where id=? and kind='gps'", Long.class, id);
+              "select max(ts) from samples where id=? and kind='gps' and not late", Long.class, id);
       if (last != null && ts - last >= 10)
         incident(id, "GPS loss", true, last, ts, "No fix for " + (ts - last) + " s · limit 10 s");
     } else incident(id, "GPS loss", false, ts, ts, "Position restored");
@@ -252,14 +268,17 @@ from fleet f where seeded)x),
       if (active) {
         int n =
             db.queryForObject(
-                "insert into tickets(id,fault,started,evidence,updated) values(?,?,?,?,?) returning"
-                    + " num",
+                "insert into tickets(id,fault,started,evidence,updated,predecessor)"
+                    + " values(?,?,?,?,?,(select max(num) from tickets where id=? and fault=?))"
+                    + " returning num",
                 Integer.class,
                 id,
                 fault,
                 since,
                 evidence,
-                ts);
+                ts,
+                id,
+                fault);
         log(n, "Rules", fault, evidence);
       }
     } else if ((boolean) rows.getFirst().get("active") != active) {
@@ -311,15 +330,47 @@ from fleet f where seeded)x),
   @PostMapping("/api/control/{id}/{scenario}")
   @Transactional
   public void control(@PathVariable String id, @PathVariable String scenario) {
-    lock(id);
-    if (List.of("Pause", "Resume").contains(scenario))
+    var row = lock(id);
+    String action = scenario;
+    int seed = (int) row.get("seed");
+    if (List.of("Pause", "Resume").contains(scenario)) {
       db.update("update fleet set paused=? where id=?", scenario.equals("Pause"), id);
-    else {
-      check(
-          List.of("Normal", "Spike", "Overheating", "Oil pressure", "Battery", "GPS loss")
-              .contains(scenario));
-      db.update("update fleet set scenario=?,changed=? where id=?", scenario, now(), id);
+      scenario = (String) row.get("scenario");
+    } else {
+      if ("Replay".equals(scenario)) {
+        var saved =
+            db.queryForList(
+                """
+                select scenario,seed from controls where id=? and scenario<>'Normal'
+                and action not in ('Pause','Resume') order by seq desc limit 1
+                """,
+                id);
+        check(!saved.isEmpty());
+        scenario = (String) saved.getFirst().get("scenario");
+        seed = (int) saved.getFirst().get("seed");
+      } else {
+        check(
+            List.of(
+                    "Normal",
+                    "Spike",
+                    "Overheating",
+                    "Oil pressure",
+                    "Battery",
+                    "GPS loss",
+                    "Frozen coolant")
+                .contains(scenario));
+        seed = java.util.concurrent.ThreadLocalRandom.current().nextInt(1000000);
+      }
+      db.update(
+          "update fleet set scenario=?,changed=?,seed=? where id=?", scenario, now(), seed, id);
     }
+    db.update(
+        "insert into controls(id,ts,action,scenario,seed) values(?,?,?,?,?)",
+        id,
+        now(),
+        action,
+        scenario,
+        seed);
     dirty.set(true);
   }
 
@@ -327,7 +378,7 @@ from fleet f where seeded)x),
   @Transactional
   public void reset() {
     db.update("update fleet set scenario='Normal',paused=false,changed=? where seeded", now());
-    for (String table : List.of("samples", "tickets"))
+    for (String table : List.of("controls", "deliveries", "visits", "samples", "tickets"))
       db.update("delete from " + table + " where id in(select id from fleet where seeded)");
     dirty.set(true);
   }

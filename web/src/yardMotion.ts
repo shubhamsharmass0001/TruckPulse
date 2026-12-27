@@ -115,7 +115,11 @@ export function indicators(v: Vehicle) {
   // Mirror the immediate trigger bounds in Rule.java. Only the server
   // confirms incidents, and a recovered reading can precede clearance.
   if (v.stale || !reading) {
-    signs.push({ kind: "stale", text: "Sensors stale", color: "#526681" });
+    signs.push({
+      kind: "stale",
+      text: v.frozen ? "Coolant frozen" : "Sensors stale",
+      color: "#526681",
+    });
   } else {
     const sensor = (
       bad: boolean,

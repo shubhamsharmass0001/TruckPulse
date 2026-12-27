@@ -1,0 +1,22 @@
+#!/bin/bash
+# Disposable schema on the local demo cluster, independent from public.fleet.
+. scripts/env
+export PGHOST=127.0.0.1 PGPORT=55439 PGUSER=pulse PGPASSWORD=$DB_PASS PGDATABASE=pulse
+schema="ops_test_$$"
+psql -v ON_ERROR_STOP=1 -c "create schema $schema"
+export SPRING_DATASOURCE_URL="jdbc:postgresql://127.0.0.1:55439/pulse?currentSchema=$schema"
+export SERVER_PORT=18091
+.local/amazon-corretto-21.jdk/Contents/Home/bin/java -Xmx180m -jar backend/target/truckpulse-1.jar > .local/check-operations.log 2>&1 &
+pid=$!
+cleanup() {
+  kill "$pid" 2>/dev/null || true
+  wait "$pid" || true
+  psql -q -c "drop schema $schema cascade" >/dev/null
+}
+trap cleanup EXIT
+for i in {1..30}; do
+  kill -0 "$pid" || exit 1
+  if curl -fs "http://127.0.0.1:$SERVER_PORT/api/health" >/dev/null; then break; fi
+  sleep 1
+done
+.local/venv/bin/python scripts/check_operations.py

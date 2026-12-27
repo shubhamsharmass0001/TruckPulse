@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Database } from "lucide-react";
+import { cost } from "./operations";
 
 type Metrics = {
   macro_f1: number;
@@ -38,6 +39,62 @@ function summary(m: Metrics) {
     .reduce((a, b) => a + b, 0);
   const missed = m.matrix.slice(1).reduce((a, row) => a + row[0], 0);
   return { alarms: normal - m.matrix[0][0], normal, missed, fault };
+}
+function Estimate({ model, proxy }: { model: Candidate; proxy: Candidate }) {
+  const [inspection, edit] = useState(1500),
+    [miss, setMiss] = useState(60000);
+  return (
+    <article className="estimates">
+      <h3>Validation cost comparison</h3>
+      <p>
+        Illustrative INR estimates. Each alert leads to one inspection. A missed
+        failure is an actual class 1–4 vehicle assigned class 0. These
+        assumptions leave validation predictions and held-out results unchanged.
+      </p>
+      <div className="opsControls">
+        <label>
+          Inspection cost (₹)
+          <input
+            type="number"
+            min={0}
+            value={inspection}
+            onChange={(e) => edit(Math.max(0, +e.target.value))}
+          />
+        </label>
+        <label>
+          Missed failure cost (₹)
+          <input
+            type="number"
+            min={0}
+            value={miss}
+            onChange={(e) => setMiss(Math.max(0, +e.target.value))}
+          />
+        </label>
+      </div>
+      <div className="metrics">
+        {[model, proxy].map((m) => {
+          const result = cost(m.matrix, inspection, miss);
+          return (
+            <div key={m.name}>
+              {title(m.name)}
+              <strong>₹{result.total.toLocaleString("en-IN")}</strong>
+              <p>
+                {result.inspections} inspections · ₹
+                {result.inspectionCost.toLocaleString("en-IN")}
+                <br />
+                {result.falseAlarms} unnecessary · ₹
+                {(result.falseAlarms * inspection).toLocaleString("en-IN")}{" "}
+                included
+                <br />
+                {result.missed} missed · ₹
+                {result.missCost.toLocaleString("en-IN")}
+              </p>
+            </div>
+          );
+        })}
+      </div>
+    </article>
+  );
 }
 function Comparison({ data }: { data: Report }) {
   if (!data.metrics || !data.selection || !data.validation || !data.prior)
@@ -140,6 +197,11 @@ function Comparison({ data }: { data: Report }) {
           </table>
         </div>
       </details>
+      {data.validation
+        .filter((v) => v.name === "reactive_baseline")
+        .map((v) => (
+          <Estimate key={v.name} model={best} proxy={v} />
+        ))}
     </>
   );
 }

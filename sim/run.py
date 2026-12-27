@@ -63,13 +63,23 @@ def signals(item, t):
     a, b, c, d = ROUTES[i]
     f = item["scenario"]
     age = t - item["changed"]
-    phase = t / 4 + i
-    u = abs((t / 240 + i * 0.19) % 2 - 1)
-    speed = math.hypot((a - c) * 111, (b - d) * 108) * 15
+    phase = (age + item.get("seed", 731)) / 4 + i
+    # A scheduled stop at each end of the route. Scenario replay changes
+    # the engine waveform without jumping the vehicle to another road.
+    leg, elapsed = divmod(t + i * 47, 264)
+    progress = min(1, elapsed / 240)
+    u = progress if leg % 2 else 1 - progress
+    moving = elapsed < 240
+    speed = math.hypot((a - c) * 111, (b - d) * 108) * 15 if moving else 0
     engine = dict(
         id=item["id"],
         ts=t,
-        rpm=round(1450 + 210 * math.cos(phase)),
+        rpm=round(
+            (1450 if moving else 650) + (210 if moving else 25) * math.cos(phase)
+        ),
+        fuel=round(
+            2.1 + (speed * (0.245 + 0.009 * (i % 4))) + 0.1 * math.cos(phase), 2
+        ),
         coolant=round(
             (112 if f == "Overheating" or f == "Spike" and age < 3 else 86 + i % 5)
             + 2 * math.sin(phase),
@@ -83,6 +93,8 @@ def signals(item, t):
             1,
         ),
     )
+    if f == "Frozen coolant":
+        engine["coolant"] = 87.3
     gps = dict(
         id=item["id"],
         timestamp=t,

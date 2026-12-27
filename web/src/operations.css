@@ -1,0 +1,495 @@
+/* The depot keeps its floating controls. The operations workspace groups
+   reporting and workshop tools beside the active record. */
+@media (min-width: 951px) {
+  aside {
+    left: 49%;
+  }
+  aside button {
+    padding-inline: 9px;
+    gap: 5px;
+  }
+}
+@media (min-width: 951px) and (max-width: 1350px) {
+  header .ml-auto small {
+    display: none;
+  }
+  aside button {
+    font-size: 12px;
+    padding-inline: 7px;
+  }
+}
+@media (min-width: 951px) and (max-width: 1120px) {
+  aside button svg.lucide {
+    display: none;
+  }
+  aside {
+    left: 51%;
+  }
+}
+.ops {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  background: white;
+  box-shadow: var(--shadow);
+  border-radius: 17px;
+  overflow: hidden;
+  min-height: calc(100dvh - 156px);
+}
+.ops nav {
+  background: #192b3c;
+  padding: 28px 12px;
+  display: flex;
+  gap: 6px;
+  flex-direction: column;
+}
+.ops nav small,
+.opsTitle small,
+.opsLead small,
+.proposal small {
+  letter-spacing: 1.3px;
+  font-weight: 800;
+  font-size: 10px;
+  color: #137369;
+}
+.ops nav small {
+  color: #a8bfce;
+  margin: 4px 12px 13px;
+}
+.ops nav button {
+  border: none;
+  background: transparent;
+  color: #e3ebf3;
+  justify-content: start;
+  padding: 13px;
+  font-size: 14px;
+  gap: 10px;
+}
+.ops nav button[aria-current="page"] {
+  background: #127b73;
+  color: white;
+}
+.opsContent {
+  min-width: 0;
+  padding: clamp(16px, 2.2vw, 36px);
+  color: #203247;
+}
+.ops h1 {
+  font-size: 30px;
+  margin: 4px 0 0;
+  letter-spacing: -1px;
+  display: block;
+}
+.ops h2 {
+  font-size: 22px;
+  margin: 6px 0 0;
+}
+.ops p,
+.evidence p,
+.estimates p {
+  color: var(--mute);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.ops h3 {
+  font-size: 17px;
+  margin: 14px 0;
+}
+.opsTitle,
+.opsLead,
+.opsControls,
+.rangeLabels,
+.scrub,
+.task,
+.opsLinks,
+.componentTabs,
+.vehicleChips,
+.maintenanceRow,
+.shiftItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.opsTitle,
+.opsControls,
+.opsLinks,
+.vehicleChips {
+  flex-wrap: wrap;
+}
+.opsTitle {
+  padding-bottom: 20px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.opsTitle div {
+  margin-right: auto;
+}
+.opsTitle select,
+.ops input,
+.ops select,
+.opsControls input {
+  max-width: 100%;
+  color: #1d3749;
+  font-weight: 600;
+}
+.opsControls {
+  align-items: flex-end;
+  margin: 14px 0;
+}
+.opsControls label,
+.task label {
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #435970;
+  min-width: 0;
+}
+.opsControls input[type="number"] {
+  width: 135px;
+}
+.opsControls select,
+.opsControls input {
+  height: 39px;
+}
+.ops .primary,
+.opsLinks [aria-pressed="true"],
+.vehicleChips [aria-pressed="true"],
+.scrub button,
+.componentTabs [aria-pressed="true"] {
+  background: #08766e;
+  color: white;
+  border-color: #08766e;
+}
+.ops button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.ops .badge {
+  white-space: nowrap;
+}
+.opsLead,
+.rangeLabels,
+.task,
+.componentTabs {
+  justify-content: space-between;
+}
+.opsLead {
+  margin: 22px 0 12px;
+}
+.scrub div {
+  position: relative;
+  flex: 1;
+}
+.scrub input {
+  width: 100%;
+  margin: 0;
+  accent-color: #09756c;
+  padding: 0;
+  display: block;
+  cursor: pointer;
+}
+.scrub i {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  background: #d97706;
+  pointer-events: none;
+}
+.rangeLabels {
+  font-size: 12px;
+  color: var(--mute);
+  margin: 6px 0 20px;
+  text-align: center;
+}
+.replayGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 24px;
+}
+.replayGrid > section {
+  min-width: 0;
+}
+.trail {
+  border-radius: 12px;
+  background:
+    linear-gradient(90deg, #d5e2e766 1px, transparent 1px),
+    linear-gradient(#d5e2e766 1px, transparent 1px), #f2f7f8;
+  background-size: 24px 24px;
+  min-height: 190px;
+  border: 1px solid #dce9e8;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.trail small {
+  color: #486078;
+  font-size: 11px;
+}
+.trail svg {
+  width: 100%;
+  height: auto;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 16px 0;
+}
+.metrics > div {
+  border: 1px solid #dfebed;
+  border-radius: 12px;
+  background: #f6fafb;
+  padding: 14px;
+  color: #455b73;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.metrics strong {
+  display: block;
+  color: #103f4b;
+  font-size: 18px;
+  margin-top: 5px;
+}
+.historyLog {
+  border-left: 1px solid var(--line);
+  padding-left: 20px;
+  max-height: 475px;
+  overflow: auto;
+}
+.historyLog h3:first-child {
+  margin-top: 2px;
+}
+.historyLog button,
+.shiftItem {
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  text-align: left;
+  justify-content: start;
+  width: 100%;
+  padding: 13px 6px;
+  border-radius: 0;
+  overflow-wrap: anywhere;
+}
+.historyLog button {
+  font-size: 12px;
+  align-items: start;
+}
+.historyLog button.future {
+  color: #68798b;
+  background: #f7f9fb;
+}
+.historyLog time {
+  font:
+    11px JetBrains,
+    monospace;
+  color: #136c68;
+}
+.historyLog small,
+.shiftItem small {
+  font-weight: 500;
+  color: var(--mute);
+  display: block;
+  margin-top: 5px;
+}
+.ops details {
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+  padding-top: 14px;
+}
+.ops summary {
+  cursor: pointer;
+  font-weight: 750;
+}
+.opsTable {
+  overflow: auto;
+  margin-top: 20px;
+}
+.opsTable table {
+  width: 100%;
+  min-width: 725px;
+  font-size: 13px;
+}
+.opsTable th {
+  background: #f3f7fa;
+  color: #405970;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.opsTable td,
+.opsTable th {
+  padding: 11px;
+  text-align: left;
+  white-space: nowrap;
+}
+.opsTable tr {
+  cursor: default;
+}
+.opsTable button,
+.opsLinks button,
+.vehicleChips button,
+.ticketActions button,
+.task button {
+  font-size: 12px;
+  padding: 7px 10px;
+  color: #254967;
+}
+.shiftItem > svg {
+  margin-left: auto;
+}
+.task input {
+  width: 80px;
+}
+.proposal {
+  background: #e8f8f4;
+}
+.estimates .metrics {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.estimates .metrics strong {
+  font-size: 24px;
+}
+.maintenanceRow {
+  border-top: 1px solid var(--line);
+  padding-right: 14px;
+}
+.maintenanceRow .entry {
+  flex: 1;
+  min-width: 0;
+  border: none;
+}
+.maintenanceRow button:last-child {
+  font-size: 12px;
+}
+.opsLinks {
+  margin: 14px 0;
+}
+.panel .opsLinks {
+  padding: 0 16px;
+}
+.componentView {
+  margin: 16px 0;
+  background: #edf3fa;
+  border-radius: 14px;
+  padding: 12px;
+}
+.componentView > svg {
+  display: block;
+  margin: auto;
+  width: 94%;
+  max-width: 380px;
+}
+.componentView [role="button"] {
+  cursor: pointer;
+}
+.componentTabs {
+  gap: 4px;
+  margin: 12px 0;
+}
+.componentTabs button {
+  font-size: 11px;
+  flex: 1;
+  padding: 8px 2px;
+}
+.evidence {
+  background: white;
+  padding: 12px;
+  border-radius: 10px;
+}
+.evidence svg {
+  float: right;
+}
+.evidence p {
+  margin: 8px 0 0;
+}
+.ticketActions {
+  margin: 6px 0 14px;
+}
+@media (max-width: 1120px) {
+  .ops {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .ops nav {
+    flex-direction: row;
+    padding: 10px;
+    overflow: auto;
+  }
+  .ops nav small {
+    display: none;
+  }
+  .ops nav button {
+    flex-shrink: 0;
+    font-size: 13px;
+    padding: 10px;
+  }
+}
+@media (max-width: 760px) {
+  .opsContent {
+    padding: 16px;
+  }
+  .ops nav {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .ops nav button {
+    padding: 7px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .ops nav svg.lucide {
+    width: 14px;
+  }
+  .opsTitle {
+    align-items: start;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .ops h1 {
+    font-size: 24px;
+  }
+  .ops h2 {
+    font-size: 16px;
+  }
+  .replayGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .historyLog {
+    border: none;
+    padding: 0;
+    max-height: none;
+  }
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .estimates .metrics {
+    grid-template-columns: 1fr;
+  }
+  .metrics > div {
+    padding: 10px;
+  }
+  .metrics strong {
+    font-size: 15px;
+  }
+  .opsControls input {
+    width: 100%;
+  }
+  .opsLead,
+  .task,
+  .shiftItem {
+    flex-wrap: wrap;
+  }
+  .maintenanceRow {
+    display: block;
+    padding: 0 0 12px;
+  }
+  .maintenanceRow button:last-child {
+    margin-left: 12px;
+  }
+  .trail {
+    min-height: 130px;
+  }
+}

@@ -16,3 +16,18 @@ class Signals(unittest.TestCase):
 
     def test_gps(self):
         assert signals(dict(id="TP-102", scenario="GPS loss", changed=1), 2)[1] is None
+
+    def test_fuel_stop_and_replay(self):
+        a = dict(id="TP-101", scenario="Overheating", changed=100, seed=13)
+        rolling, gps = signals(a, 110)
+        parked, stop = signals(a, 242)
+        self.assertGreater(rolling["fuel"], parked["fuel"])
+        self.assertGreater(gps["speed"], stop["speed"])
+        self.assertEqual(stop["speed"], 0)
+        self.assertEqual(
+            signals(dict(a, changed=200), 210)[0]["coolant"], rolling["coolant"]
+        )
+        frozen = dict(a, scenario="Frozen coolant")
+        self.assertEqual(
+            signals(frozen, 110)[0]["coolant"], signals(frozen, 120)[0]["coolant"]
+        )

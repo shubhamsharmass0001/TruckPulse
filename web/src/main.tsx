@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Activity,
+  PanelsTopLeft,
   MapPinned,
   Warehouse,
   Box,
@@ -45,24 +46,39 @@ import { Lab } from "./Lab";
 import "./style.css";
 import "./theme.css";
 import { Depot } from "./Depot";
+import { Operations, type Tool } from "./OperationsPanel";
+import { Diagnostics } from "./Diagnostics";
+import { workshopPDF } from "./handover";
+import { ist } from "./operations";
+import "./operations.css";
 const pages = [
   "Fleet overview",
   "Maintenance",
   "Prediction Lab",
   "Simulator",
   "3D depot",
+  "Operations",
 ];
-const nav = [MapPinned, Wrench, FlaskConical, SlidersHorizontal, Warehouse];
+const nav = [
+  MapPinned,
+  Wrench,
+  FlaskConical,
+  SlidersHorizontal,
+  Warehouse,
+  PanelsTopLeft,
+];
 function Badge({ v }: { v: Vehicle }) {
   const Icon = [CheckCircle2, TriangleAlert, OctagonAlert, RadioTower][v.level];
   return (
     <span className={"badge tone" + v.level}>
       <Icon />
-      {v.stale
-        ? "Sensors stale"
-        : v.level === 3
-          ? "GPS stale"
-          : statuses[v.level]}
+      {v.frozen
+        ? "Coolant frozen"
+        : v.stale
+          ? "Sensors stale"
+          : v.level === 3
+            ? "GPS stale"
+            : statuses[v.level]}
     </span>
   );
 }
@@ -95,6 +111,14 @@ function Scenario({ v, inspect }: { v: Vehicle; inspect?: () => void }) {
       {v.scenario !== "Normal" && (
         <button onClick={() => send("/api/control/" + v.id + "/Normal")}>
           Clear fault
+        </button>
+      )}
+      {v.replay && (
+        <button
+          title={"Replay " + v.replay}
+          onClick={() => send("/api/control/" + v.id + "/Replay")}
+        >
+          Replay {v.replay}
         </button>
       )}
       {inspect && <button onClick={inspect}>Inspect</button>}
@@ -172,7 +196,17 @@ function Workflow({ t }: { t: Ticket }) {
     </article>
   );
 }
-function Detail({ v, s, close }: { v: Vehicle; s: Fleet; close: () => void }) {
+function Detail({
+  v,
+  s,
+  close,
+  select,
+}: {
+  v: Vehicle;
+  s: Fleet;
+  close: () => void;
+  select: (tool: Tool, num?: number) => void;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     dialog.current?.showModal();
@@ -205,6 +239,16 @@ function Detail({ v, s, close }: { v: Vehicle; s: Fleet; close: () => void }) {
           <br />
           {v.gps && v.gps.lat.toFixed(5) + "°, " + v.gps.lng.toFixed(5) + "°"}
         </p>
+        <div className="config">
+          <button onClick={() => select("Trips")}>Trip history</button>
+          <button onClick={() => select("Workshop")}>Plan visit</button>
+          {v.tickets.length > 0 && (
+            <button onClick={() => select("Incidents", v.tickets[0].num)}>
+              Incident replay
+            </button>
+          )}
+        </div>
+        <Diagnostics v={v} now={s.now} />
         <h3>Health · {v.health ?? "Unknown"}</h3>
         <p>
           100 − 40 per heat or oil fault − 20 for battery. GPS has no deduction.
@@ -216,38 +260,64 @@ function Detail({ v, s, close }: { v: Vehicle; s: Fleet; close: () => void }) {
         {v.tickets
           .filter((t) => t.status !== "Closed")
           .map((t) => (
-            <Workflow t={t} key={t.num} />
+            <div key={t.num}>
+              <Workflow t={t} />
+              <div className="config ticketActions">
+                <button onClick={() => select("Incidents", t.num)}>
+                  Replay #{t.num}
+                </button>
+                <button onClick={() => workshopPDF(t, v, s)}>
+                  Workshop PDF #{t.num}
+                </button>
+                {t.predecessor && (
+                  <button onClick={() => select("Incidents", t.predecessor!)}>
+                    Prior #{t.predecessor}
+                  </button>
+                )}
+              </div>
+            </div>
           ))}
         <h3>Engine trends · last 30 readings</h3>
         <div className="trends">
-          {(["coolant", "oil", "battery", "rpm"] as const).map((k, i) => (
-            <article key={k}>
-              {["Coolant", "Oil pressure", "Battery", "Engine speed"][i]}
-              <h3>
-                {v.engine?.[k] ?? "—"} {["°C", "bar", "V", "rpm"][i]}{" "}
-                {v.stale ? " · stale" : ""}
-              </h3>
-              <ResponsiveContainer width="100%" height={55}>
-                <LineChart data={v.history || []}>
-                  <YAxis hide domain={["dataMin", "dataMax"]} />
-                  <Line
-                    isAnimationActive={false}
-                    type="linear"
-                    dataKey={k}
-                    dot={false}
-                    strokeWidth={2}
-                    stroke={colors[0]}
-                  />
-                  <Tooltip
-                    labelFormatter={(i) => clock(v.history?.[Number(i)]?.ts)}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            </article>
-          ))}
+          {(["coolant", "oil", "battery", "rpm", "fuel"] as const).map(
+            (k, i) => (
+              <article key={k}>
+                {
+                  [
+                    "Coolant",
+                    "Oil pressure",
+                    "Battery",
+                    "Engine speed",
+                    "Fuel rate",
+                  ][i]
+                }
+                <h3>
+                  {v.engine?.[k] ?? "—"} {["°C", "bar", "V", "rpm", "L/h"][i]}{" "}
+                  {v.stale ? " · stale" : ""}
+                </h3>
+                <ResponsiveContainer width="100%" height={55}>
+                  <LineChart data={v.history || []}>
+                    <YAxis hide domain={["dataMin", "dataMax"]} />
+                    <Line
+                      isAnimationActive={false}
+                      type="linear"
+                      dataKey={k}
+                      dot={false}
+                      strokeWidth={2}
+                      stroke={colors[0]}
+                    />
+                    <Tooltip
+                      labelFormatter={(i) => clock(v.history?.[Number(i)]?.ts)}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </article>
+            ),
+          )}
         </div>
         <p>
-          Illustrative rules for ≥4 s, trigger / clear
+          Illustrative rules · three consecutive samples to trigger, five to
+          clear
           <br />
           Coolant ≥105 / ≤98 °C · Oil ≤1.5 / ≥2 bar · Battery ≤23 / ≥24 V · GPS
           gap ≥10 s
@@ -275,6 +345,9 @@ function Detail({ v, s, close }: { v: Vehicle; s: Fleet; close: () => void }) {
   );
 }
 function App() {
+  const [tool, setTool] = useState<Tool>("Trips"),
+    [incident, setIncident] = useState<number>(),
+    [staleOnly, filterStale] = useState(false);
   const yardTime = useRef(new Map<string, number>());
   const [s, set] = useState<Fleet>(),
     [online, live] = useState(false),
@@ -332,6 +405,14 @@ function App() {
     }, 5000);
     return () => clearTimeout(timeout);
   }, []);
+  function select(tool: Tool, num?: number) {
+    setTool(tool);
+    setIncident(num);
+    const item = s?.tickets.find((t) => t.num === num);
+    if (item) choose(item.id);
+    show(false);
+    go(5);
+  }
   function open(id: string) {
     choose(id);
     show(true);
@@ -361,6 +442,7 @@ function App() {
     "Last fix": v.gps?.ts || 0,
   });
   const rows = groups[filter]
+    .filter((v) => !staleOnly || v.stale || v.lost)
     .filter((v) =>
       (v.id + " " + v.route).toLowerCase().includes(query.toLowerCase()),
     )
@@ -374,6 +456,7 @@ function App() {
           : String(x).localeCompare(String(y), "en", { numeric: true }))
       );
     });
+  const visibleIssues = issues.filter((v) => rows.includes(v));
   const pending = s.tickets.filter(
     (t) =>
       ticket === "All" ||
@@ -388,7 +471,7 @@ function App() {
           Truck<span>Pulse</span>
         </div>
         <label>Workspace</label>
-        {[4, 0, 1, 2, 3].map((i) => {
+        {[4, 0, 1, 5, 2, 3].map((i) => {
           const p = pages[i];
           const Icon = nav[i];
           return (
@@ -478,6 +561,18 @@ function App() {
               <small>via Traccar</small>
             </div>
           )}
+          {page === 5 && (
+            <Operations
+              s={s}
+              fleet={all}
+              tool={tool}
+              select={select}
+              num={incident}
+              open={open}
+              v={current ?? all[0]}
+              choose={choose}
+            />
+          )}
           {page === 0 && (
             <>
               <div className="cards">
@@ -494,7 +589,10 @@ function App() {
                     <button
                       key={name}
                       aria-pressed={filter === i}
-                      onClick={() => by(filter === i ? 0 : i)}
+                      onClick={() => {
+                        filterStale(false);
+                        by(filter === i ? 0 : i);
+                      }}
                     >
                       <span className={"tile tone" + [0, 0, 1, 3][i]}>
                         <Icon />
@@ -507,21 +605,35 @@ function App() {
                   );
                 })}
               </div>
+              <div className="opsLinks">
+                <button
+                  aria-pressed={staleOnly}
+                  onClick={() => {
+                    by(0);
+                    filterStale(!staleOnly);
+                  }}
+                >
+                  Stale data only
+                </button>
+                <button onClick={() => select("Trips")}>Trip history</button>
+                <button onClick={() => select("Efficiency")}>
+                  Efficiency reports
+                </button>
+                <button onClick={() => select("Data quality")}>
+                  Data quality
+                </button>
+              </div>
               <div className="split">
-                <FleetMap
-                  vehicles={groups[filter]}
-                  selected={selected}
-                  open={open}
-                />
+                <FleetMap vehicles={rows} selected={selected} open={open} />
                 <section className="panel queue">
                   <h2>
                     <TriangleAlert />
                     Attention queue
-                    <span className="count">{issues.length}</span>
+                    <span className="count">{visibleIssues.length}</span>
                   </h2>
                   <div className="scroll">
-                    {!issues.length && <p>No vehicles need attention</p>}
-                    {issues.map((v) => {
+                    {!visibleIssues.length && <p>No vehicles need attention</p>}
+                    {visibleIssues.map((v) => {
                       const t =
                         v.active.find((t) => t.fault !== "GPS loss") ||
                         v.active[0];
@@ -675,24 +787,33 @@ function App() {
                   ))}
                 </select>
               </h2>
-              {pending.map((t) => (
-                <button
-                  key={t.num}
-                  className="entry"
-                  onClick={() => open(t.id)}
-                >
-                  <b>
-                    #{t.num} · {t.id}
-                  </b>
-                  {t.fault}
-                  <span className={"badge tone" + (t.active ? 2 : 0)}>
-                    {t.active ? "Active" : "Recovered"}
-                  </span>
-                  <span className="ml-auto">
-                    {t.owner || "Unassigned"} · {t.status}
-                  </span>
-                  <ChevronRight />
+              <div className="opsLinks">
+                <button onClick={() => select("Workshop")}>
+                  Plan workshop
                 </button>
+                <button onClick={() => select("Shift handover")}>
+                  Shift handover
+                </button>
+              </div>
+              {pending.map((t) => (
+                <div className="maintenanceRow" key={t.num}>
+                  <button className="entry" onClick={() => open(t.id)}>
+                    <b>
+                      #{t.num} · {t.id}
+                    </b>
+                    {t.fault}
+                    <span className={"badge tone" + (t.active ? 2 : 0)}>
+                      {t.active ? "Active" : "Recovered"}
+                    </span>
+                    <span className="ml-auto">
+                      {t.owner || "Unassigned"} · {t.status}
+                    </span>
+                    <ChevronRight />
+                  </button>
+                  <button onClick={() => select("Incidents", t.num)}>
+                    Replay #{t.num}
+                  </button>
+                </div>
               ))}
               {!pending.length && <p>No tickets in this view</p>}
             </section>
@@ -716,14 +837,19 @@ function App() {
               </h2>
               <p>
                 Simulation only · Changes affect sensor readings. Mechanical
-                alerts require 4 s of evidence. GPS expires after 10 s. A brief
-                spike clears automatically.
+                alerts require three readings. Recovery takes five. GPS expires
+                after 10 s. A brief spike clears automatically.
               </p>
               {all.map((v) => (
                 <div className="entry" key={v.id}>
                   <b>{v.id}</b>
                   <Badge v={v} />
-                  <small>{v.route}</small>
+                  <small>
+                    {v.route}
+                    <br />
+                    Seed {v.seed} ·{" "}
+                    {v.changed ? ist(v.changed) + " IST" : "Initial state"}
+                  </small>
                   <div className="ml-auto">
                     <Scenario v={v} inspect={() => open(v.id)} />
                   </div>
@@ -734,7 +860,7 @@ function App() {
         </div>
       </main>
       {drawer && current && (
-        <Detail v={current} s={s} close={() => show(false)} />
+        <Detail v={current} s={s} select={select} close={() => show(false)} />
       )}
     </>
   );

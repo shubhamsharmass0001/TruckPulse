@@ -4,12 +4,16 @@ export type Reading = {
   oil: number;
   battery: number;
   rpm: number;
+  fuel?: number;
 };
 export type Truck = {
   id: string;
   route: string;
   scenario: string;
   paused: boolean;
+  seed: number;
+  changed: number;
+  replay: string | null;
   paired?: number;
   history: Reading[] | null;
   gps: { ts: number; lat: number; lng: number; speed: number } | null;
@@ -24,8 +28,19 @@ export type Ticket = {
   status: string;
   owner: string;
   fault: string;
+  predecessor: number | null;
+};
+export type Visit = {
+  num: number;
+  id: string;
+  bay: number;
+  technician: string;
+  starts: number;
+  ends: number;
+  tasks: number[];
 };
 export type Fleet = {
+  visits: Visit[];
   fleet: Truck[];
   tickets: Ticket[];
   now: number;
@@ -57,7 +72,14 @@ export const actions = [
 ];
 export function enrich(v: Truck, s: Fleet) {
   const engine = v.history?.at(-1);
-  const stale = !engine || s.now - engine.ts >= 10;
+  const tail = v.history?.slice(-7) ?? [];
+  const frozen =
+    tail.length === 7 &&
+    tail.every(
+      (r, i) =>
+        r.coolant === engine?.coolant && (!i || r.ts - tail[i - 1].ts <= 4),
+    );
+  const stale = frozen || !engine || s.now - engine.ts >= 10;
   const lost = !v.gps || s.now - v.gps.ts >= 10;
   const tickets = s.tickets.filter((t) => t.id === v.id);
   const active = tickets.filter((t) => t.active);
@@ -77,7 +99,7 @@ export function enrich(v: Truck, s: Fleet) {
         0,
         100 - faults.reduce((n, t) => n + (t.fault == "Battery" ? 20 : 40), 0),
       );
-  return { ...v, engine, stale, lost, level, health, active, tickets };
+  return { ...v, engine, frozen, stale, lost, level, health, active, tickets };
 }
 export type Vehicle = ReturnType<typeof enrich>;
 export const clock = (ts?: number) =>
@@ -103,4 +125,5 @@ export const scenarios = [
   "Oil pressure",
   "Battery",
   "GPS loss",
+  "Frozen coolant",
 ];
