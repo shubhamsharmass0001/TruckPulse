@@ -5,7 +5,7 @@ import {
   Zap,
   Thermometer,
   Droplet,
-  RadioTower,
+  WifiOff,
   CirclePause,
   Forklift,
   Navigation,
@@ -38,6 +38,15 @@ import {
 } from "./domain";
 import { bays, hold, indicators, offsets, pose } from "./yardMotion";
 import { renderer } from "./renderYard";
+const scenarioOptions = scenarios.map((name) => (
+  <option key={name} value={name}>
+    {name === "Normal"
+      ? "Normal readings"
+      : name === "Spike"
+        ? "Brief spike"
+        : name}
+  </option>
+));
 const initial = {
   yaw: Math.PI / 4,
   zoom: 1,
@@ -87,6 +96,9 @@ export function Depot({
   const [phases, setPhases] = useState<string[]>([]);
   const signature = fleet.map((v) => v.id).join(",");
   const signals = fleet.map(indicators);
+  const pendingIds = new Set(
+    fleet.filter((_, i) => signals[i].some((s) => s.pending)).map((v) => v.id),
+  );
   const latest = useRef({ fleet, signals, playing, rate, follow, open });
   latest.current = { fleet, signals, playing, rate, follow, open };
   const dirty = useRef(true);
@@ -95,6 +107,7 @@ export function Depot({
   }, [fleet, playing, rate, follow, focus]);
   const current = fleet.find((v) => v.id === selected) ?? issues[0] ?? fleet[0];
   const index = fleet.indexOf(current);
+  const pending = pendingIds.has(current.id);
   const ticket =
     current.active[0] ??
     current.tickets.find((t) => t.status !== "Closed") ??
@@ -330,7 +343,7 @@ export function Depot({
                     : kind === "oil"
                       ? Droplet
                       : kind === "gps"
-                        ? RadioTower
+                        ? WifiOff
                         : CirclePause;
               return (
                 <span
@@ -420,7 +433,7 @@ export function Depot({
           </button>
         </section>
         <section>
-          <b>Fleet health</b>
+          <b>Confirmed fleet health</b>
           {["Healthy", "Warning", "Critical", "Unknown"].map((name, i) => {
             const n = fleet.filter((v) => v.level === i).length;
             return (
@@ -517,8 +530,19 @@ export function Depot({
           </button>
         </div>
         <div className="tags">
-          <span className={"tone" + current.level}>
-            {statuses[current.level]}
+          <span
+            className={
+              "tone" + (pending && current.level === 0 ? 1 : current.level)
+            }
+            title={
+              pending
+                ? "A sensor crossed its threshold. Confirmation requires repeated readings."
+                : undefined
+            }
+          >
+            {pending && current.level === 0
+              ? "Unconfirmed"
+              : statuses[current.level]}
           </span>
           <span title={"Last GPS fix " + clock(current.gps?.ts) + " IST"}>
             {current.lost ? "GPS stale" : "GPS online"}
@@ -528,7 +552,7 @@ export function Depot({
         <div className="readings">
           {[
             [
-              "Health",
+              "Confirmed health",
               current.health !== null ? current.health + " / 100" : "Unknown",
             ],
             [
@@ -557,15 +581,7 @@ export function Depot({
             value={current.scenario}
             onChange={(e) => changeScenario(e.target.value)}
           >
-            {scenarios.map((name) => (
-              <option key={name} value={name}>
-                {name === "Normal"
-                  ? "Normal readings"
-                  : name === "Spike"
-                    ? "Brief spike"
-                    : name}
-              </option>
-            ))}
+            {scenarioOptions}
           </select>
           {current.paused && (
             <button onClick={() => changeScenario("Resume")}>Resume</button>
@@ -639,7 +655,11 @@ export function Depot({
                 setSheet(false);
               }}
             >
-              <span className={"tone" + v.level}>
+              <span
+                className={
+                  "tone" + (pendingIds.has(v.id) && v.level === 0 ? 1 : v.level)
+                }
+              >
                 <Truck />
               </span>
               <div>
@@ -652,7 +672,11 @@ export function Depot({
                   : v.stale
                     ? "Stale"
                     : (v.active[0]?.fault ??
-                      (v.lost ? "GPS stale" : "Healthy"))}
+                      (v.lost
+                        ? "GPS stale"
+                        : pendingIds.has(v.id)
+                          ? "Unconfirmed"
+                          : "Healthy"))}
               </small>
               <ChevronRight />
             </button>
@@ -668,15 +692,7 @@ export function Depot({
               setSheet(false);
             }}
           >
-            {scenarios.map((name) => (
-              <option key={name} value={name}>
-                {name === "Normal"
-                  ? "Simulate fault"
-                  : name === "Spike"
-                    ? "Brief spike"
-                    : name}
-              </option>
-            ))}
+            {scenarioOptions}
           </select>
           <button className="queueAction" onClick={() => open(current.id)}>
             Inspect {current.id} <ChevronRight />

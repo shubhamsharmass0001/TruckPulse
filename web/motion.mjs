@@ -67,6 +67,7 @@ try {
     await sim.selectOption("Spike");
     const heat = tag.locator('[data-effect="heat"]');
     await heat.waitFor();
+    await page.locator(".tags").getByText("Unconfirmed").waitFor();
     console.log("Live simulator spike", await heat.innerText());
     await page.screenshot({ path: "../docs/screenshots/depot-heat.png" });
     await heat.waitFor({ state: "detached" });

@@ -63,10 +63,12 @@ test("Effects use sensor values independently of scenario names and confirmation
     ["heat", "oil", "battery", "gps"],
   );
   assert.equal(v.level, 3);
+  assert.equal(indicators(v)[0].pending, true);
   const recovering = vehicle({}, {}, [
     { id: "TP-101", fault: "Overheating", active: true },
   ]);
   assert.equal(indicators(recovering)[0].kind, "recovering");
+  assert.equal(indicators(recovering)[0].pending, false);
   assert.equal(hold(recovering), "Safety stop");
   assert.equal(hold(vehicle()), "");
 });

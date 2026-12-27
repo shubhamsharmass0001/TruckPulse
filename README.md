@@ -15,7 +15,13 @@ From the repository root run `scripts/up` and open [TruckPulse](http://127.0.0.1
 
 ## Try it
 
-Start in **3D depot**. Drag to pan, scroll to zoom, or use the camera toolbar. Click a truck to inspect its simulated sensors. The parking layout is schematic. **Fleet overview** opens the GPS map and table. [Mobile depot](docs/screenshots/depot-390.png) · [GPS view](docs/screenshots/fleet-1440.png)
+Start in **3D depot**. Select a truck in the **Fleet** list to follow its trip. Use **Bay camera** or the forklift icon to watch a pallet transfer. Each forklift unloads a pallet, exchanges it for another at the staging pads and loads the trailer. The truck then drives across the road and reverses back to its bay. Drag to pan, scroll to zoom and use the house icon to reset the view.
+
+- **Yard motion** pauses the illustrative animation and cycles between 1×, 2× and 0.5×. Sensor updates continue at their usual rate. Reduced-motion preferences start the scene paused.
+- **Simulate** sets the selected truck’s scenario. Try **Brief spike** to see steam and a live temperature label. A threshold crossing appears as unconfirmed until the diagnostic service verifies it. Confirmed critical faults hold the affected lane until recovery. Choose **Normal readings** to clear a sustained scenario.
+- **Fleet overview** opens the Traccar map. Yard routes and cargo transfers are illustrative. The GPS speed, health readings and tickets come from the simulator and its backend. Prediction Lab uses separate historical data.
+
+[Watch the depot tour](docs/screenshots/depot-tour.mp4) · [Bay camera](docs/screenshots/depot-loading.png) · [Live spike](docs/screenshots/depot-heat.png) · [Mobile depot](docs/screenshots/depot-390.png) · [GPS view](docs/screenshots/fleet-1440.png)
 
 Open TP-101, choose Overheating, wait about six seconds, acknowledge and assign the ticket. Start work, clear the fault, observe recovery, resolve and close. Prediction Lab has its own data source and step-based classes. [Timed interview script](docs/DEMO.md) · [Detail](docs/screenshots/detail.png) · [Tablet](docs/screenshots/fleet-1024.png) · [Mobile](docs/screenshots/fleet-390.png) · [Lab](docs/screenshots/lab.png)
 
@@ -48,9 +54,11 @@ scripts/maven test
 (cd web && npm run lint && npm run unit && npm run build)
 # Use installed Chromium via BROWSER or install Playwright Chromium
 (cd web && npx playwright install chromium)
-(cd web && npm test && node depot.mjs && node lab.mjs)
+(cd web && npm test && node depot.mjs && node motion.mjs && node lab.mjs)
 scripts/integration
 ```
+
+The motion check expects a running, healthy TP-101. It watches a full cycle and intercepts browser responses to test sustained fault displays without creating tickets. Run `(cd web && LIVE_SPIKE=1 node motion.mjs)` for an additional real simulator spike on a normal TP-101. It restores the normal scenario and checks that no ticket was created.
 
 `WORKFLOW=1` adds a real oil ticket cycle to the browser test on a normal TP-101. Browser tests refresh screenshots. The native integration trace pauses TP-112 and injects a known coordinate. Only use the scripts on demo data. See [acceptance evidence](docs/ACCEPTANCE.md).
 

@@ -105,7 +105,12 @@ export function pose(x: number, seconds: number) {
 export type Pose = ReturnType<typeof pose>;
 
 export function indicators(v: Vehicle) {
-  const signs: { kind: string; text: string; color: string }[] = [];
+  const signs: {
+    kind: string;
+    text: string;
+    color: string;
+    pending?: boolean;
+  }[] = [];
   const reading = v.engine;
   // Mirror the immediate trigger bounds in Rule.java. Only the server
   // confirms incidents, and a recovered reading can precede clearance.
@@ -123,6 +128,7 @@ export function indicators(v: Vehicle) {
       if (bad || active)
         signs.push({
           kind: bad ? kind : "recovering",
+          pending: bad && !active,
           text: fault + " · " + (bad ? value : "checking recovery"),
           color,
         });
