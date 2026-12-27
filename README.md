@@ -2,7 +2,7 @@
 
 An independent commercial fleet engineering portfolio for connected-vehicle monitoring, diagnostic validation and maintenance triage. No OEM affiliation or safety certification. The 12 Bengaluru vehicles and their signals are fictional. GPS transport uses a real Traccar server. Historical Scania analysis runs separately.
 
-![Live fleet overview](docs/screenshots/fleet-1440.png)
+![TruckPulse 3D fleet depot](docs/screenshots/depot-1440.png)
 
 ## Run locally
 
@@ -14,6 +14,8 @@ From the repository root run `scripts/up` and open [TruckPulse](http://127.0.0.1
 - **Shutdown** with `scripts/down` or `scripts/down native`. Restart after changing server code. `scripts/reset` erases seeded TruckPulse history and returns the demo to normal. After fresh positions arrive, `scripts/seed` reintroduces the three showcase scenarios.
 
 ## Try it
+
+Start in **3D depot**. Drag to pan, scroll to zoom, or use the camera toolbar. Click a truck to inspect its simulated sensors. The parking layout is schematic. **Fleet overview** opens the GPS map and table. [Mobile depot](docs/screenshots/depot-390.png) · [GPS view](docs/screenshots/fleet-1440.png)
 
 Open TP-101, choose Overheating, wait about six seconds, acknowledge and assign the ticket. Start work, clear the fault, observe recovery, resolve and close. Prediction Lab has its own data source and step-based classes. [Timed interview script](docs/DEMO.md) · [Detail](docs/screenshots/detail.png) · [Tablet](docs/screenshots/fleet-1024.png) · [Mobile](docs/screenshots/fleet-390.png) · [Lab](docs/screenshots/lab.png)
 
@@ -46,7 +48,7 @@ scripts/maven test
 (cd web && npm run lint && npm run unit && npm run build)
 # Use installed Chromium via BROWSER or install Playwright Chromium
 (cd web && npx playwright install chromium)
-(cd web && npm test && node lab.mjs)
+(cd web && npm test && node depot.mjs && node lab.mjs)
 scripts/integration
 ```
 

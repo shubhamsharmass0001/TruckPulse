@@ -22,6 +22,6 @@ jobs:
       - run: ruff check --ignore E402 ml sim scripts/*.py && python -m unittest discover -s ml && python -m unittest sim.test_sim
       - run: cd web && npm ci && npm run lint && npm run unit && npm run build && npx playwright install --with-deps chromium
       - run: scripts/up && scripts/smoke
-      - run: cd web && npm test && node lab.mjs
+      - run: cd web && npm test && node depot.mjs && node lab.mjs
       - if: always()
         run: docker compose down

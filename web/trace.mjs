@@ -10,6 +10,7 @@ const control = (action) =>
 try {
   await control("Pause");
   await p.goto(url);
+  await p.getByRole("button", { name: "Fleet overview", exact: true }).click();
   const pin = p.locator('.pin[title="TP-112"]');
   await pin.waitFor();
   await p.waitForTimeout(2500);

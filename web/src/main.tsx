@@ -2,7 +2,9 @@ import { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Activity,
-  LayoutDashboard,
+  MapPinned,
+  Warehouse,
+  Box,
   Wrench,
   FlaskConical,
   SlidersHorizontal,
@@ -40,8 +42,16 @@ import {
 import { FleetMap } from "./Map";
 import { Lab } from "./Lab";
 import "./style.css";
-const pages = ["Fleet overview", "Maintenance", "Prediction Lab", "Simulator"];
-const nav = [LayoutDashboard, Wrench, FlaskConical, SlidersHorizontal];
+import "./theme.css";
+import { Depot } from "./Depot";
+const pages = [
+  "Fleet overview",
+  "Maintenance",
+  "Prediction Lab",
+  "Simulator",
+  "3D depot",
+];
+const nav = [MapPinned, Wrench, FlaskConical, SlidersHorizontal, Warehouse];
 const scenarios = [
   "Normal",
   "Spike",
@@ -275,7 +285,7 @@ function App() {
   const [s, set] = useState<Fleet>(),
     [online, live] = useState(false),
     [error, fail] = useState(""),
-    [page, go] = useState(0),
+    [page, go] = useState(4),
     [selected, choose] = useState(""),
     [drawer, show] = useState(false),
     [filter, by] = useState(0),
@@ -384,7 +394,8 @@ function App() {
           Truck<span>Pulse</span>
         </div>
         <label>Workspace</label>
-        {pages.map((p, i) => {
+        {[4, 0, 1, 2, 3].map((i) => {
+          const p = pages[i];
           const Icon = nav[i];
           return (
             <button
@@ -414,7 +425,7 @@ function App() {
           onClick={() => toggle(false)}
         />
       )}
-      <main>
+      <main className={page === 4 ? "immersive" : ""}>
         <header>
           <button
             className="hamb"
@@ -422,6 +433,14 @@ function App() {
             onClick={() => toggle(true)}
           >
             <Menu />
+          </button>
+          <button
+            className="wordmark"
+            aria-label="TruckPulse home"
+            onClick={() => go(4)}
+          >
+            <Box />
+            TruckPulse
           </button>
           <h1>{pages[page]}</h1>
           <div className="ml-auto flex items-center gap-3">
@@ -440,7 +459,22 @@ function App() {
         </header>
         {error && error[0] !== "W" && <div role="alert">{error}</div>}
         <div className="body">
-          {page !== 2 && (
+          {page === 4 && (
+            <Depot
+              fleet={all}
+              issues={issues}
+              s={s}
+              selected={selected}
+              choose={choose}
+              open={open}
+              go={go}
+              filter={filter}
+              by={by}
+              groups={groups}
+              map={() => go(0)}
+            />
+          )}
+          {page !== 2 && page !== 4 && (
             <div className="context">
               <span>
                 <Radio />

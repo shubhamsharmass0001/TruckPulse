@@ -17,6 +17,7 @@ try {
     p.screenshot({ path: "../docs/screenshots/" + name + ".png" });
   await p.setViewportSize({ width: 1440, height: 900 });
   await p.goto(url);
+  await p.getByRole("button", { name: "Fleet overview", exact: true }).click();
   await p.locator(".pin").first().waitFor();
   await p.getByText("Connected").waitFor();
   await p.waitForTimeout(3500);

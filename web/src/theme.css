@@ -1,0 +1,756 @@
+@font-face {
+  font-family: Figtree;
+  src: url("@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2")
+    format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Bricolage;
+  src: url("@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2")
+    format("woff2");
+  font-weight: 300 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: JetBrains;
+  src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2")
+    format("woff2");
+  font-weight: 300 800;
+  font-display: swap;
+}
+body {
+  --rail: 0px;
+  --teal: #2f5be0;
+  --mute: #586b85;
+  --blue: #2f5be0;
+  --light: #e7edff;
+  --line: #1c2c4a1a;
+  --ink: #1b2638;
+  --shadow: 0 1px 2px #14223c0d, 0 8px 24px #14223c15;
+  --glass: #ffffffed;
+  background: #e4eaf2;
+}
+body,
+button,
+select,
+input,
+dialog {
+  font-family: Figtree, system-ui, sans-serif;
+  color: var(--ink);
+}
+button {
+  border-radius: 9px;
+  font-weight: 700;
+}
+button:hover,
+tbody tr:hover,
+.picked {
+  background: #e5edff !important;
+  color: #234ec8;
+}
+h1,
+h2,
+h3,
+.wordmark,
+.brand,
+.depot b,
+.depot strong,
+.cards strong {
+  font-family: Bricolage, Figtree, sans-serif;
+  font-weight: 800;
+}
+main {
+  padding-top: 78px;
+}
+header,
+.depot section,
+.yardStats button,
+.yardCamera,
+.panel {
+  background: var(--glass);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(15px);
+  border-radius: 15px;
+}
+header {
+  position: absolute;
+  inset: 12px 16px auto;
+  height: 60px;
+  padding: 0 14px;
+  z-index: 1001;
+}
+header h1,
+aside .brand,
+aside label,
+aside .profile {
+  display: none;
+}
+.wordmark {
+  background: none;
+  border: 0;
+  font-size: 19px;
+  padding: 5px;
+  letter-spacing: -0.6px;
+}
+.wordmark svg.lucide {
+  color: #315de4;
+  width: 22px;
+  height: 22px;
+  fill: #dbe5ff;
+}
+header .badge {
+  padding: 7px 11px;
+  font:
+    600 11px JetBrains,
+    monospace;
+}
+header .ml-auto > small {
+  font-size: 12px;
+}
+aside {
+  inset: 12px auto auto 48%;
+  transform: translateX(-50%);
+  width: auto;
+  height: 60px;
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+  background: transparent;
+  padding: 0;
+}
+aside button {
+  background: #edf1f7;
+  color: #52647e;
+  font-size: 13px;
+  gap: 7px;
+  padding: 10px 12px;
+  white-space: nowrap;
+}
+aside button.active,
+.primary {
+  background: var(--blue);
+  color: white;
+}
+aside button svg.lucide {
+  width: 16px;
+  height: 16px;
+}
+.panel {
+  background: #ffffffed;
+}
+.cards button[aria-pressed="true"] {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 2px #2f5be018;
+}
+.cards button {
+  border-radius: 14px;
+}
+.cards .tile,
+.yardStats span,
+.unitHeading > span {
+  background: var(--light);
+  color: var(--blue);
+}
+.panel h2 {
+  font-weight: 800;
+}
+.tone0 {
+  background: #dff5e9;
+  color: #15754b;
+}
+.tone2 {
+  background: #fde7e3;
+  color: #af332a;
+}
+dialog {
+  border-radius: 18px 0 0 18px;
+  background: #f9fbff;
+}
+dialog article {
+  background: white;
+}
+dialog::backdrop {
+  background: #18223854;
+}
+[role="alert"] {
+  position: fixed;
+  top: 78px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1500;
+  border-radius: 10px;
+}
+.depot {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  --left: clamp(230px, 20vw, 302px);
+  --right: clamp(276px, 24vw, 358px);
+  font-size: 13px;
+}
+.depot canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  background: #e4eaf2;
+}
+.depot canvas:active {
+  cursor: grabbing;
+}
+.depot section {
+  padding: 13px 14px;
+}
+.depot button {
+  font-size: 12px;
+  padding: 7px 9px;
+  border: none;
+  gap: 5px;
+}
+.depot small,
+.depot p {
+  font-size: 12px;
+  line-height: 1.4;
+}
+.depot p {
+  margin: 6px 0;
+}
+.depot label {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 1px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #677d9c;
+}
+.depot b {
+  font-size: 14px;
+}
+.depot em {
+  font:
+    600 11px JetBrains,
+    monospace;
+  color: var(--mute);
+  margin-left: auto;
+}
+.depot .row,
+.unitHeading,
+.eventLine,
+.tags,
+.yardStats,
+.yardStats span,
+.unitHeading > span,
+.healthLine > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.yardStats,
+.yardLeft,
+.yardRight,
+.yardBottom,
+.yardCamera,
+.yardList {
+  position: absolute;
+}
+.yardStats {
+  left: 16px;
+  top: 78px;
+  gap: 9px;
+}
+.yardStats button {
+  width: clamp(145px, 12.8vw, 184px);
+  text-align: left;
+  justify-content: start;
+  padding: 10px 12px;
+  gap: 10px;
+  color: #546580;
+  line-height: 1.1;
+}
+.yardStats button[aria-pressed="true"] {
+  outline: 1px solid #7494ef;
+}
+.yardStats span,
+.unitHeading > span {
+  border-radius: 10px;
+  width: 36px;
+  height: 36px;
+  justify-content: center;
+}
+.yardStats strong,
+.unitHeading strong {
+  display: block;
+  font-size: 20px;
+  color: var(--ink);
+  letter-spacing: -0.45px;
+}
+.yardStats small {
+  font-size: 11px;
+}
+.yardLeft {
+  left: 16px;
+  top: 161px;
+  width: var(--left);
+  display: grid;
+  gap: 10px;
+  max-height: calc(100dvh - 321px);
+  overflow-y: auto;
+  scrollbar-width: none;
+  border-radius: 14px;
+}
+.yardLeft section:first-child button,
+.yardBottom button,
+.queueAction {
+  margin-top: 7px;
+  color: var(--blue);
+  background: var(--light);
+}
+.yardLeft section:first-child button {
+  width: 100%;
+}
+.healthLine {
+  margin: 10px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+.bar {
+  background: #e5ebf6;
+  border-radius: 5px;
+  height: 4px;
+  margin-top: 5px;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+}
+.eventLine {
+  border-top: 1px solid var(--line);
+  padding: 7px 0;
+  font-size: 12px;
+  font-weight: 600;
+  gap: 10px;
+}
+.eventLine small {
+  font:
+    500 10px JetBrains,
+    monospace;
+}
+.depot b + .eventLine {
+  margin-top: 8px;
+}
+.yardRight,
+.yardList {
+  right: 16px;
+  width: var(--right);
+}
+.yardRight {
+  top: 78px;
+}
+.unitHeading label {
+  color: var(--blue);
+  font-size: 9px;
+}
+.unitHeading strong {
+  font-size: 16px;
+  margin-top: 2px;
+}
+.unitHeading button {
+  padding: 4px;
+  background: #eef2fa;
+}
+.unitHeading button:first-of-type {
+  margin-left: auto;
+}
+.tags {
+  margin: 10px 0;
+}
+.tags span,
+.yardList em {
+  padding: 3px 7px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 11px;
+}
+.tags span:not(:first-child),
+.yardList em {
+  background: #ebf0f8;
+  color: #516582;
+}
+.readings {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin: 10px 0 14px;
+}
+.readings div {
+  background: #ffffffbc;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 7px 10px;
+  font-size: 11px;
+  color: var(--mute);
+}
+.readings strong {
+  font:
+    700 14px JetBrains,
+    monospace;
+  color: var(--ink);
+  margin-top: 3px;
+}
+.yardRight .row button {
+  flex: 1;
+  min-height: 32px;
+}
+.yardRight .row button:first-child {
+  background: #edf1f8;
+  color: #425675;
+}
+.yardRight .row {
+  margin-top: 6px;
+}
+.yardRight > label {
+  margin-bottom: 5px;
+}
+.yardCamera {
+  right: calc(var(--right) + 25px);
+  top: 164px;
+  display: grid;
+  padding: 4px;
+}
+.yardCamera button {
+  background: transparent;
+  padding: 8px;
+  color: #395779;
+}
+.yardList {
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  max-height: min(33vh, calc(100dvh - 494px));
+  min-height: 150px;
+}
+.yardList .row button {
+  background: transparent;
+  font-size: 12px;
+  padding: 6px 4px;
+  color: var(--mute);
+  border-radius: 0;
+}
+.yardList .row .on {
+  border-bottom: 2px solid var(--blue);
+  color: var(--ink);
+}
+.yardList .sheet {
+  display: none;
+}
+.yardRows {
+  overflow: auto;
+  scrollbar-width: thin;
+  margin: 4px -4px 0;
+  min-height: 0;
+}
+.yardRows button {
+  text-align: left;
+  justify-content: start;
+  background: transparent;
+  width: 100%;
+  padding: 8px 5px;
+  gap: 8px;
+}
+.yardRows button + button {
+  border-top: 1px solid var(--line);
+}
+.yardRows button > small {
+  margin-left: auto;
+  font-size: 11px;
+}
+.yardRows span {
+  padding: 6px;
+  display: flex;
+  border-radius: 9px;
+}
+.yardRows b {
+  font-size: 13px;
+}
+.yardRows .chosenUnit {
+  background: var(--light);
+}
+.yardBottom {
+  bottom: 16px;
+  left: 16px;
+  display: flex;
+  gap: 18px;
+  width: min(640px, 54vw);
+}
+.yardBottom > div:first-child {
+  flex: 1;
+}
+.yardBottom > div + div {
+  border-left: 1px solid var(--line);
+  padding-left: 14px;
+  min-width: 128px;
+}
+.yardBottom > div > small {
+  display: inline;
+  margin-left: 12px;
+}
+.progressTrack {
+  display: flex;
+  margin: 14px 0 6px;
+}
+.progressTrack div {
+  flex: 1;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 700;
+  position: relative;
+  color: #657796;
+  white-space: nowrap;
+}
+.progressTrack i {
+  display: block;
+  border-radius: 50%;
+  height: 18px;
+  width: 18px;
+  background: white;
+  border: 3px solid #dce4f3;
+  margin: 0 auto 6px;
+}
+.progressTrack div:not(:first-child):before {
+  content: "";
+  position: absolute;
+  right: calc(50% + 9px);
+  top: 8px;
+  height: 2px;
+  width: calc(100% - 18px);
+  background: #dce4f3;
+}
+.progressTrack .reached i,
+.progressTrack .reached:before {
+  background: var(--blue) !important;
+  border-color: var(--blue);
+}
+.progressTrack .reached {
+  color: var(--blue);
+}
+.uncluttered > *:not(canvas, .yardCamera) {
+  display: none;
+}
+.uncluttered .yardCamera {
+  right: 16px;
+}
+@media (max-width: 1180px) {
+  header .ml-auto > small {
+    display: none;
+  }
+  aside {
+    left: 51%;
+  }
+  aside button {
+    padding: 9px;
+    font-size: 12px;
+  }
+  .yardBottom {
+    width: 58vw;
+  }
+  .yardList .row button {
+    font-size: 11px;
+    padding-inline: 3px;
+  }
+  .depot section {
+    padding: 11px;
+  }
+  .yardStats button {
+    padding: 8px;
+  }
+  .yardStats span {
+    width: 30px;
+    height: 30px;
+  }
+}
+@media (max-height: 660px), (max-width: 950px) {
+  .yardLeft,
+  .yardRight,
+  .yardBottom {
+    display: none;
+  }
+  .yardCamera {
+    right: 12px;
+  }
+  .yardList {
+    max-height: 36dvh;
+  }
+  .yardStats button {
+    width: auto;
+    min-width: 134px;
+  }
+}
+@media (max-width: 950px) {
+  aside {
+    display: none;
+  }
+  aside.expanded {
+    display: flex;
+    position: fixed;
+    transform: none;
+    inset: 0 auto 0 0;
+    flex-direction: column;
+    height: 100dvh;
+    width: 210px;
+    background: white;
+    padding: 12px;
+  }
+  aside .brand {
+    display: flex;
+    color: var(--ink);
+  }
+  aside .brand span,
+  aside .brand svg {
+    color: var(--blue);
+  }
+  aside button {
+    width: 100%;
+  }
+  header {
+    inset: 8px 8px auto;
+    height: 52px;
+    padding: 0 9px;
+  }
+  .wordmark {
+    font-size: 16px;
+  }
+  main {
+    padding-top: 64px;
+  }
+  .yardStats {
+    left: 10px;
+    top: 68px;
+  }
+}
+@media (max-width: 740px) {
+  .yardStats {
+    right: 10px;
+    gap: 4px;
+  }
+  .yardStats button {
+    min-width: 0;
+    flex: 1;
+    justify-content: center;
+    text-align: center;
+    padding: 6px 0;
+    font-size: 10px;
+    border-radius: 10px;
+  }
+  .yardStats span,
+  .yardStats small {
+    display: none;
+  }
+  .yardStats strong {
+    font-size: 18px;
+    margin-top: 4px;
+  }
+  .yardList {
+    bottom: 9px;
+    right: 9px;
+    left: 9px;
+    width: auto;
+    max-height: 25dvh;
+    min-height: 121px;
+  }
+  .yardList.raised {
+    max-height: 55dvh;
+  }
+  .yardList .sheet {
+    display: flex;
+    margin-left: auto;
+  }
+  .yardCamera {
+    top: 130px;
+    right: 9px;
+  }
+  .yardCamera button {
+    padding: 7px;
+  }
+  .yardList .row button {
+    font-size: 12px;
+  }
+  .yardRows button {
+    padding: 5px;
+  }
+  .yardRows small {
+    font-size: 11px;
+  }
+  .yardList .queueAction {
+    padding: 6px;
+  }
+  .depot:after {
+    content: "Simulated fleet · Schematic depot";
+    position: absolute;
+    top: 128px;
+    left: 10px;
+    border-radius: 20px;
+    background: #ffffffe6;
+    padding: 5px 9px;
+    font-size: 10px;
+    font-weight: 650;
+    color: #455d80;
+    pointer-events: none;
+  }
+}
+header {
+  position: fixed;
+}
+.readings strong {
+  display: block;
+  white-space: nowrap;
+}
+.yardRight {
+  max-height: calc(100dvh - 270px);
+  overflow: auto;
+}
+.yardList {
+  max-height: min(33vh, calc(100dvh - 525px));
+}
+.yardBottom p {
+  overflow-wrap: anywhere;
+  max-width: 170px;
+}
+@media (max-width: 950px), (max-height: 660px) {
+  .yardList {
+    max-height: 34dvh;
+  }
+}
+@media (max-width: 740px) {
+  .yardList {
+    max-height: 25dvh;
+  }
+}
+@media (min-width: 741px) and (max-width: 950px) {
+  .depot:after {
+    content: "Simulated fleet · Schematic depot";
+    position: absolute;
+    left: 14px;
+    top: 145px;
+    background: #ffffffe8;
+    padding: 7px;
+    border-radius: 10px;
+    font-size: 12px;
+  }
+}
+@media (max-height: 660px) and (min-width: 951px) {
+  .depot:after {
+    content: "Simulated fleet · Schematic depot";
+    position: absolute;
+    left: 16px;
+    top: 158px;
+    background: #ffffffe8;
+    padding: 7px;
+    border-radius: 10px;
+    font-size: 12px;
+  }
+}
