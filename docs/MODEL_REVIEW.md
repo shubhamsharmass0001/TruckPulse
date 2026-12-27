@@ -25,3 +25,17 @@ Run `scripts/train` with the original v3 CSVs and the existing local environment
 The v2 logistic refit alone produced 2,866 false alarms among 4,910 validation negatives with its native decision and 4,572 with minimum-cost decoding. Macro F1 dropped from 0.123034 to 0.036575 while mean cost improved from 12.845224 to 9.385256. A cutoff as high as 0.99 still exceeded the false-alarm limit. This is evidence that changing the decision rule alone does not fully address the problem.
 
 Nonzero classes represented 8,305 of 31,850 training snapshots, versus 136 of 5,046 validation vehicles. For class 0 the median logistic nonzero score shifted from 0.180 in training to 0.792 in validation. The median class-0 history grew from 28 to 34 observations. These are descriptive checks on non-equivalent samples. They indicate a generalization gap without establishing a single causal feature. All scores are uncalibrated.
+
+## Verified revision 2
+
+Among policies meeting the 5% validation ceiling, the random forest with a 0.65 cutoff scored 0.211128 macro F1. Two-stage CatBoost scored 0.211096 and single-stage CatBoost scored 0.210953 at a 0.76 cutoff. Logistic regression did not qualify. The margin of 0.000032 over two-stage CatBoost is too small to infer reliable superiority. See the [full validation results and locked test evaluation](metrics.json).
+
+| Official test split | Original logistic | Selected forest |
+|---|---:|---:|
+| Macro F1 | 0.029836 | 0.199451 |
+| False alarms among 4,903 negatives | 4,579 | 61 |
+| Missed cases among 142 positives | 2 | 135 |
+| Fault recall | 98.59% | 4.93% |
+| Mean challenge cost | 9.311992 | 10.828741 |
+
+The increase mostly comes from recognizing class 0. Of the seven failures flagged, only one was assigned the correct window. Always predicting class 0 would score about 0.1971 macro F1 on these labels. The forest is the selected research comparison, with inadequate sensitivity for maintenance decisions. Any new objective should include a minimum fault recall and be independently evaluated on new data.

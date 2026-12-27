@@ -25,3 +25,5 @@
 ML revision 2. Baseline 33beee0 retained at artifacts/previous.bin and docs/metrics-v1.json. Rebuilding signed feature cache. Choose highest validation macro F1 under 5% class-0 false-positive rate, then lower validation challenge cost. No test-based selection.
 
 Revision 2 checkpoint. Re-run scripts/train to reuse signed caches under artifacts/checkpoints. Current run logs .local/{random_forest,logistic_regression,catboost_two_stage,upgrade}.log. Training orchestrator and UI compile. Ten ML tests passed and one waits for v2. After training, run ( . scripts/env && .local/venv/bin/python -m unittest discover -s ml ), restart ML, verify web/lab.mjs, update metrics and notes.
+
+Revision 2 complete. All five fitted checkpoints persisted. Validation selected random forest at 0.65 with macro F1 0.211128 and 1.67% FPR. Held-out macro F1 0.199451, false alarms 61/4903, recall only 7/142, cost 10.828741. Original split had been evaluated in v1. Verified 11 ML tests, 15 replay parity checks, API, Vite build, lint, trained smoke and live browser comparison. No simulated signals enter the model. See docs/MODEL_REVIEW.md.

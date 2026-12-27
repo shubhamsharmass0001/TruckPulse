@@ -24,3 +24,7 @@ Replaced key-restricted map tiles, repaired the table width and tablet layout, g
 See the [README](../README.md) for run commands. Native-only outage helpers temporarily stop demo services and must be run from the project root against the matching running demo. For concurrency use `( . scripts/env && .local/venv/bin/python scripts/concurrency.py )` with TP-111 normal and no outstanding oil ticket. Run scripts/reset-test only on disposable demo history. Historical training was run once, with the official split and an explicit model family. No real CAN bus, OBD-II port or OEM system was accessed.
 
 A post-exit check found that the original native launcher lost background jobs when the invoking shell ended. The revised launcher starts detached service sessions and checks for a recent paired sample. A separate command after launcher exit returned the TruckPulse HTML title.
+
+## Revision 2 ML acceptance
+
+All four upstream classifier families plus the reactive proxy completed. The signed random forest passed scripts/verify-model with 11 tests and 15 offline-to-API parity comparisons. The running /lab/metadata identified TP2 and 11 validation policies. Browser automation opened the comparison, checked family labels, selection, alarm and miss counts and executed historical inference. See [model review](MODEL_REVIEW.md) for the low recall limitation.

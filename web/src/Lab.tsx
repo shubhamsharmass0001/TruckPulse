@@ -53,7 +53,7 @@ function Comparison({ data }: { data: Report }) {
           [
             "Macro F1",
             current.macro_f1.toFixed(4),
-            "Previous " + data.prior.macro_f1.toFixed(4),
+            "Previous " + data.prior.macro_f1.toFixed(6),
           ],
           [
             "False alarms",
@@ -83,9 +83,10 @@ function Comparison({ data }: { data: Report }) {
         ))}
       </div>
       <p className="caution">
-        Official test split · {data.n} vehicles. A false alarm means predicting
-        any class 1–4 for class 0. A missed failure means predicting class 0 for
-        any class 1–4. Research use only.
+        <strong>Fault recall {pct(1 - counts.missed / counts.fault)}.</strong>{" "}
+        The model flagged {counts.fault - counts.missed} of {counts.fault}{" "}
+        vehicles within 48 steps of failure. False alarms count all alerts on
+        class 0. Research use only.
       </p>
       <details>
         <summary>Validation comparison · {data.validation_n} vehicles</summary>
@@ -128,7 +129,7 @@ function Comparison({ data }: { data: Report }) {
                       <td>
                         {title(r.decode)} {r.threshold}
                       </td>
-                      <td>{r.macro_f1.toFixed(4)}</td>
+                      <td>{r.macro_f1.toFixed(6)}</td>
                       <td>{pct(r.fpr)}</td>
                       <td>{pct(r.recall)}</td>
                       <td>{r.challenge_cost_mean.toFixed(3)}</td>

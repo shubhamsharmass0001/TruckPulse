@@ -60,4 +60,4 @@ Check `docker compose ps` and `docker compose logs --tail=50` or native .local/*
 
 - Integrated 12 simulated vehicles through Traccar, Spring WebSockets and PostgreSQL, verifying a known GPS fix and speed in the browser.
 - Implemented persistent diagnostic rules and audited ticket transitions, testing 24 concurrent duplicate deliveries against a single incident.
-- Evaluated a five-class classifier and reactive diagnostic proxy on 5,045 held-out Scania vehicles, documenting mean costs of 9.312 and 9.846 and the high false-alarm rate.
+- Compared four model families on 5,046 validation vehicles and quantified the tradeoff between false alarms and missed failures on 5,045 held-out Scania vehicles. [Model review](docs/MODEL_REVIEW.md)

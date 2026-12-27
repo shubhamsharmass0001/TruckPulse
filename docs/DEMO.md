@@ -12,4 +12,4 @@ For the API rehearsal run `python3 scripts/demo.py` with TP-101 normal and no ou
 
 ## Analyst · 30 seconds
 
-In Prediction Lab read the source badge. In trained mode select a SCANIA record and run inference. Compare expected costs and the observed class. The proxy uses thresholds on anonymous readouts. Point to the large number of class 0 vehicles classified as class 4. A small cost improvement coexists with many false alarms. These historical results cannot diagnose TP-101. Fixture mode demonstrates navigation only.
+In Prediction Lab read the source badge. In trained mode select a SCANIA record and run inference. Compare expected costs and the observed class. The proxy uses thresholds on anonymous readouts. Open Validation comparison. The 0.65 cutoff reduced false alarms from 4,579 to 61 on the test split but detected only 7 of 142 failures. Explain why the higher macro F1 alone cannot justify operational use. These historical results cannot diagnose TP-101. Fixture mode demonstrates navigation only.
