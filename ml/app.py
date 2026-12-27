@@ -24,7 +24,7 @@ class Request(BaseModel):
 
 
 def infer(bundle, i):
-    from maintenance_prediction.modeling import generate_predictions
+    from ml.decision import predict, probabilities
 
     x = bundle["x"].iloc[[i]]
     if (
@@ -32,17 +32,21 @@ def infer(bundle, i):
         or x.dtypes.astype(str).tolist() != bundle["types"]
     ):
         raise ValueError("incompatible features")
-    value = int(generate_predictions(bundle["model"], x, bundle["decode"])[0])
+    value = int(
+        predict(bundle["model"], x, bundle["decode"], bundle.get("threshold"))[0]
+    )
     if value != bundle["offline"][i]:
         raise ValueError("parity mismatch")
     import numpy as np
     from maintenance_prediction.modeling import CHALLENGE_COST_MATRIX
 
     model = bundle["model"]
-    costs = model.predict_proba(x)[0] @ np.asarray(
+    scores = probabilities(model, x)[0]
+    costs = scores @ np.asarray(
         [[CHALLENGE_COST_MATRIX[int(c)][j] for j in range(5)] for c in model.classes_]
     )
     return dict(
+        fault_score=float(1 - scores[0]),
         costs=costs.round(3).tolist(),
         proxy_evidence=bundle["reasons"][i],
         prediction=value,

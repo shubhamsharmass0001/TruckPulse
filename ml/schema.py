@@ -14,6 +14,7 @@ class Output(Strict):
     prediction: int = Field(ge=0, le=4)
     baseline: int = Field(ge=0, le=4)
     actual: int = Field(ge=0, le=4)
+    fault_score: float = Field(ge=0, le=1)
     costs: list[float] = Field(min_length=5, max_length=5)
     proxy_evidence: str
 
@@ -23,8 +24,23 @@ class Metric(Strict):
     macro_f1: float
     challenge_cost_mean: float
 
+    false_alarms: int | None = None
+    missed: int | None = None
+    fpr: float | None = None
+    recall: float | None = None
+
+
+class Candidate(Metric):
+    name: str
+    decode: str
+    threshold: float | None = None
+
 
 class Metadata(Strict):
+    validation: list[Candidate] | None = None
+    prior: Metric | None = None
+    selection: Candidate | None = None
+    validation_n: int | None = None
     mode: str
     source: str
     classes: list[str] = Field(min_length=5, max_length=5)

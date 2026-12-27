@@ -735,3 +735,43 @@ form input {
     max-width: 100%;
   }
 }
+.bench {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin: 18px 0;
+}
+.bench > div {
+  border-left: 3px solid var(--teal);
+  padding: 5px 12px;
+  color: var(--mute);
+  font-size: 13px;
+}
+.bench strong {
+  display: block;
+  font-size: 24px;
+  color: #182837;
+  margin: 6px 0;
+}
+.lab details {
+  margin-top: 15px;
+}
+.lab summary {
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--teal);
+}
+.lab details table {
+  min-width: 740px;
+}
+.lab details tr {
+  cursor: default;
+}
+@media (max-width: 850px) {
+  .bench {
+    grid-template-columns: 1fr 1fr;
+  }
+  .bench strong {
+    font-size: 18px;
+  }
+}

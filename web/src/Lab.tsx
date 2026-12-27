@@ -6,7 +6,147 @@ type Metrics = {
   challenge_cost_mean: number;
   matrix: number[][];
 };
+type Candidate = Metrics & {
+  name: string;
+  decode: string;
+  threshold?: number;
+  fpr: number;
+  recall: number;
+};
+function title(key: string) {
+  return (
+    (
+      {
+        logistic_regression: "Logistic regression",
+        random_forest: "Random forest",
+        catboost: "CatBoost",
+        catboost_two_stage: "Two-stage CatBoost",
+        reactive_baseline: "Reactive proxy",
+        estimator_predict: "Native decision",
+        expected_cost_minimization: "Minimum cost",
+        validation_gate: "Score cutoff",
+      } as Record<string, string>
+    )[key] ?? key
+  );
+}
+const pct = (value: number) => (100 * value).toFixed(2) + "%";
+function summary(m: Metrics) {
+  const normal = m.matrix[0].reduce((a, b) => a + b, 0);
+  const fault = m.matrix
+    .slice(1)
+    .flat()
+    .reduce((a, b) => a + b, 0);
+  const missed = m.matrix.slice(1).reduce((a, row) => a + row[0], 0);
+  return { alarms: normal - m.matrix[0][0], normal, missed, fault };
+}
+function Comparison({ data }: { data: Report }) {
+  if (!data.metrics || !data.selection || !data.validation || !data.prior)
+    return null;
+  const best = data.selection;
+  const current = data.metrics[best.name];
+  const counts = summary(current),
+    old = summary(data.prior);
+  return (
+    <>
+      <div className="bench">
+        {[
+          [
+            "Macro F1",
+            current.macro_f1.toFixed(4),
+            "Previous " + data.prior.macro_f1.toFixed(4),
+          ],
+          [
+            "False alarms",
+            counts.alarms + " / " + counts.normal,
+            "Previous " +
+              old.alarms +
+              " · " +
+              pct(counts.alarms / counts.normal) +
+              " now",
+          ],
+          [
+            "Missed failures",
+            counts.missed + " / " + counts.fault,
+            "Previous " + old.missed + " · any class 1–4",
+          ],
+          [
+            "Mean challenge cost",
+            current.challenge_cost_mean.toFixed(3),
+            "Previous " + data.prior.challenge_cost_mean.toFixed(3),
+          ],
+        ].map(([label, value, note]) => (
+          <div key={label}>
+            {label}
+            <strong>{value}</strong>
+            <small>{note}</small>
+          </div>
+        ))}
+      </div>
+      <p className="caution">
+        Official test split · {data.n} vehicles. A false alarm means predicting
+        any class 1–4 for class 0. A missed failure means predicting class 0 for
+        any class 1–4. Research use only.
+      </p>
+      <details>
+        <summary>Validation comparison · {data.validation_n} vehicles</summary>
+        <p>
+          Highest five-class macro F1 with at most 5% false alarms among class 0
+          vehicles. Lower cost breaks ties. The reactive proxy is a reference
+          only.
+        </p>
+        <div className="overflow-auto">
+          <table>
+            <thead>
+              <tr>
+                {[
+                  "Model",
+                  "Decision",
+                  "Macro F1",
+                  "False alarm rate",
+                  "Fault recall",
+                  "Mean cost",
+                ].map((x) => (
+                  <th key={x}>{x}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {[...data.validation]
+                .sort((a, b) => b.macro_f1 - a.macro_f1)
+                .map((r) => {
+                  const chosen =
+                    r.name === best.name && r.decode === best.decode;
+                  return (
+                    <tr
+                      key={r.name + r.decode}
+                      className={chosen ? "tone0" : ""}
+                    >
+                      <td>
+                        {title(r.name)}
+                        {chosen ? " · Selected" : ""}
+                      </td>
+                      <td>
+                        {title(r.decode)} {r.threshold}
+                      </td>
+                      <td>{r.macro_f1.toFixed(4)}</td>
+                      <td>{pct(r.fpr)}</td>
+                      <td>{pct(r.recall)}</td>
+                      <td>{r.challenge_cost_mean.toFixed(3)}</td>
+                    </tr>
+                  );
+                })}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </>
+  );
+}
 type Report = {
+  validation?: Candidate[];
+  selection?: Candidate;
+  validation_n?: number;
+  prior?: Metrics;
   mode: string;
   source: string;
   classes: string[];
@@ -19,6 +159,7 @@ export function Lab() {
   const [data, set] = useState<Report>(),
     [result, show] = useState<{
       prediction: number;
+      fault_score?: number;
       costs: number[];
       proxy_evidence: string;
       baseline: number;
@@ -54,6 +195,7 @@ export function Lab() {
         <span className={"badge tone" + (data.model ? 0 : 1)}>{data.mode}</span>
       </h2>
       <p>{data.source} · Separate from live telemetry</p>
+      <Comparison data={data} />
       <article>
         <h3>Time to failure · dataset steps</h3>
         <div className="entry">
@@ -110,6 +252,14 @@ export function Lab() {
         )}
         {result && (
           <p>
+            {result.fault_score != null && (
+              <>
+                Fault score {result.fault_score.toFixed(3)} · Uncalibrated ·{" "}
+                {title(data.selection?.decode ?? "expected_cost_minimization")}{" "}
+                {data.selection?.threshold}
+                <br />
+              </>
+            )}
             Estimated challenge costs by class (0–4) ·{" "}
             {result.costs.join(" / ")}
             <br />
@@ -135,19 +285,11 @@ export function Lab() {
             uses anonymized history and specifications. Lower challenge cost is
             better.
           </small>
-          <p className="caution">
-            False alarms · {Object.values(data.metrics)[0].matrix[0][4]} of{" "}
-            {Object.values(data.metrics)[0].matrix[0].reduce(
-              (a, b) => a + b,
-              0,
-            )}{" "}
-            class 0 vehicles were predicted as class 4. Research use only.
-          </p>
           <div className="trends">
             {Object.entries(data.metrics).map(([name, m]) => (
               <article key={name}>
-                <h3>{name}</h3>Macro F1 {m.macro_f1} · Mean challenge cost{" "}
-                {m.challenge_cost_mean}
+                <h3>{title(name)}</h3>Macro F1 {m.macro_f1} · Mean challenge
+                cost {m.challenge_cost_mean}
                 <table aria-label={name + " confusion matrix"}>
                   <thead>
                     <tr>

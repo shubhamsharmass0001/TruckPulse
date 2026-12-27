@@ -8,7 +8,7 @@ import importlib.util
 
 root = Path(sys.argv[1])
 sizes = {"train": 1219209878, "test": 214897259, "validation": 215593159}
-for name in ["joblib", "pandas", "sklearn", "fastapi", "numpy"]:
+for name in ["joblib", "pandas", "sklearn", "fastapi", "numpy", "catboost"]:
     if not importlib.util.find_spec(name):
         sys.exit("Missing " + name + " · install ml/requirements.txt")
 for split, size in sizes.items():
@@ -28,9 +28,11 @@ if shutil.disk_usage(".").free < 512 * 1024**2:
 import joblib
 import numpy as np
 import pandas as pd
-from sklearn.metrics import confusion_matrix
+from ml.compare import fit
+from ml.cache import features
+from ml.decision import compare, select, predict, stats
 from ml.app import CLASSES, FILE, infer, sign
-from maintenance_prediction.features import build_feature_tables
+
 from maintenance_prediction import modeling as m
 from obdii_comparison.main import (
     build_comparison_prediction_table,
@@ -38,7 +40,7 @@ from obdii_comparison.main import (
 )
 
 print("Building original chronological snapshots")
-tables = build_feature_tables(root, chunksize=10000)
+key, tables = features(root)
 x, y = m.split_features_and_target(tables.pop("train"))
 v, vy = m.split_features_and_target(tables.pop("validation"))
 z, zy = m.split_features_and_target(tables.pop("test"))
@@ -51,35 +53,41 @@ for frame in [v, z]:
         raise ValueError("Feature set mismatch")
 v, z = v[x.columns], z[x.columns]
 print("Fitting", x.shape)
-models = m.build_models(*m.infer_feature_groups(x))
-name = "logistic_regression"
-model = models[name].estimator.fit(x, y)
-base = models["reactive_baseline"].estimator.fit(x, y)
-scores = {
-    d: m.evaluate_predictions(vy, m.generate_predictions(model, v, d))[
-        "challenge_cost_mean"
-    ]
-    for d in [m.EXPECTED_COST_PREDICT, m.ESTIMATOR_PREDICT]
-}
-decode = min(scores, key=scores.get)
-print("Validation", scores, decode)
-pred = m.generate_predictions(model, z, decode)
-reactive = base.predict(z)
-
-
-def evaluate(values):
-    result = m.evaluate_predictions(zy, values)
-    return dict(
-        matrix=confusion_matrix(zy, values, labels=range(5)).tolist(),
-        macro_f1=result["macro_f1"],
-        challenge_cost_mean=result["challenge_cost_mean"],
+train = x.drop(columns="vehicle_id")
+valid = v.drop(columns="vehicle_id")
+validation = []
+names = [
+    "reactive_baseline",
+    "logistic_regression",
+    "random_forest",
+    "catboost",
+    "catboost_two_stage",
+]
+for candidate in names:
+    challenger = fit(candidate, key, train, y, valid, vy)
+    validation.extend(compare(candidate, challenger, valid, vy))
+    print(
+        candidate,
+        [
+            (r["decode"], r["macro_f1"], r["fpr"])
+            for r in validation
+            if r["name"] == candidate
+        ],
     )
-
-
-metrics = {
-    "Logistic regression": evaluate(pred),
-    "Reactive diagnostic proxy": evaluate(reactive),
-}
+    del challenger
+winner = select(validation)
+name = winner["name"]
+decode = winner["decode"]
+threshold = winner["threshold"]
+if name == "catboost_two_stage" and decode == m.ESTIMATOR_PREDICT:
+    threshold = float(fit(name, key, train, y, valid, vy).fault_threshold_)
+print("Selected", winner)
+model = fit(name, key, train, y, valid, vy)
+base = fit("reactive_baseline", key, train, y, valid, vy)
+test = z.drop(columns="vehicle_id")
+pred = predict(model, test, decode, threshold)
+reactive = base.predict(test)
+metrics = {name: stats(zy, pred), "Reactive diagnostic proxy": stats(zy, reactive)}
 
 
 def predictions(values):
@@ -102,17 +110,27 @@ comparison = build_comparison_prediction_table(
 )
 assert comparison.ai_prediction.tolist() == pred.tolist()
 idx = [i for label in range(5) for i in np.flatnonzero(zy.to_numpy() == label)[:3]]
-rows = z.iloc[idx]
+rows = test.iloc[idx]
+prior = json.loads(Path("docs/metrics-v1.json").read_text())
+if prior["input_sha256"] != key[0]:
+    raise ValueError("Scania input hashes differ from the reference run")
 report = dict(
-    model="Mirzzo bef9202 · " + name + " · " + decode,
+    prior=prior["metrics"]["Logistic regression"],
+    model="TP2 · Mirzzo bef9202 · "
+    + name
+    + " · "
+    + decode
+    + (f" ≥ {threshold:.2f}" if threshold is not None else ""),
     source="Scania Component X · v3 · official test split",
     classes=CLASSES,
     metrics=metrics,
     n=len(z),
-    validation_cost=scores,
+    validation=validation,
+    validation_n=len(v),
+    selection=winner,
     replay=[
         dict(id="SCANIA-" + str(int(r.vehicle_id)), step=float(r.last_time_step))
-        for r in rows.itertuples()
+        for r in z.iloc[idx].itertuples()
     ],
 )
 bundle = dict(
@@ -120,8 +138,9 @@ bundle = dict(
     x=rows,
     model=model,
     decode=decode,
-    columns=list(z.columns),
-    types=z.dtypes.astype(str).tolist(),
+    threshold=threshold,
+    columns=list(test.columns),
+    types=test.dtypes.astype(str).tolist(),
     reasons=comparison.rule_trigger_summary.iloc[idx].astype(str).tolist(),
     offline=pred[idx].tolist(),
     baseline=reactive[idx].tolist(),
@@ -134,6 +153,11 @@ joblib.dump(bundle, buf)
 blob = buf.getvalue()
 FILE.parent.mkdir(exist_ok=True)
 FILE.with_suffix(".tmp").write_bytes(sign(blob) + blob)
+from ml.app import load
+from ml.schema import Metadata
+
+verified = load(FILE.with_suffix(".tmp"))
+Metadata(mode="Historical · trained", **verified["report"])
 FILE.with_suffix(".tmp").replace(FILE)
 report.pop("replay")
 report["input_sha256"] = {
