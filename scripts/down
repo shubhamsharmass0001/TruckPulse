@@ -1,0 +1,11 @@
+#!/bin/bash
+if [ "${1:-}" != native ] && command -v docker >/dev/null; then
+ docker compose down
+else
+ for name in sim web tracker ml api; do
+  pid=$(cat ".local/$name.pid" 2>/dev/null) || continue
+  if ps -p "$pid" -o command= | grep -Eq 'tracker-server.jar|truckpulse-1.jar|sim/run.py|uvicorn ml.app|vite/bin/vite';then kill "$pid"; fi
+ done
+ sleep 3
+ pg_ctl -D "$PWD/.local/pg" stop
+fi

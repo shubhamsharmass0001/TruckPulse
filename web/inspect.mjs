@@ -1,0 +1,10 @@
+import { chromium } from "playwright";
+const b = await chromium.launch({ executablePath: process.env.BROWSER });
+const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+p.on("pageerror", (e) => console.error(e.message));
+p.on("console", (c) => console.log(c.text().slice(0, 120)));
+p.on("websocket", (s) => s.on("framereceived", () => console.log("frame")));
+await p.goto("http://127.0.0.1:5173");
+await p.waitForTimeout(5000);
+await p.screenshot({ path: "../.local/check.png" });
+await b.close();

@@ -1,0 +1,23 @@
+# TruckPulse build log
+
+1. Empty workspace. Docker CLI absent. Checking native dependencies and upstream revisions.
+
+1. Native Java 21 / Spring Boot package passed. PostgreSQL 16 Flyway V1 created 12 rows. Traccar 6.6 release server provisioned automatically. Received TP-101 UTC 1798396009 at 13.042692, 77.596521 and 44.0413 km/h via authenticated JSON. Sustained heat and battery created two tickets. Seed GPS loss started before first fix during slow server startup, so initial gap requires repair.
+
+1. React/Vite TypeScript build passed after replacing an unavailable icon. Browser WebSocket frames observed. Initial Carto key error and Tailwind table width repaired. OpenStreetMap rendered with attribution on second inspection. Simulator and fixture tests 4 passed, trained parity skipped pending download. Native demo running at http://127.0.0.1:5173. Compose authored, Docker unavailable.
+
+2. PASS scripts/integration, trace TP-112/1798396425. OsmAnd GET port 15055 UTC seconds and 20 kn. Sanitized captured forwarding JSON docs/fixtures/position.json. PostgreSQL and browser 12.99123°, 77.67891°, 37.04 km/h (37.0 in detail). Two WS frames. 401 with bad token, duplicate and older fix retained current state. web/outage.mjs stopped Traccar, observed stale frozen marker and fresh motion on restart. Spring package 2 JUnit tests passed. Simulator restart reprovisioned without duplicate IDs.
+
+3. Audited Mirzzo CLI (both documented commands present), cutoff slicing, censoring, pipeline persistence and comparison code. Validation picks decoding by mean challenge cost for the upstream logistic classifier. Explicit comparison with upstream five-class ReactiveThresholdBaseline. Downloads in progress.
+
+3. PASS official v3 downloads, upstream training, held-out scoring, authenticated artifact, fixture and real browser checks. 31,850 training rows. Validation expected-cost 9.374752 vs direct 12.839873. Test n=5,045, F1 0.029836 vs proxy 0.004701, costs 9.311992 vs 9.845590. High false alarm rate. Signed artifact verified against offline replay, FastAPI test suite passed before service restart. Hashes and matrices in docs/metrics.json.
+
+4. PASS 2 simulator tests, 2 JUnit tests, 24 concurrent identical 1.5 bar messages created ticket 15 only. Two scripts/demo.py passes, distinct tickets 16/17 after closure. Active resolve rejected without override. API restarted during sustained TP-102 heat and one active heat incident remained. Recovered and closed 16/17 persisted with Asha Rao and seven audit events. scripts/reset-test preserved the unseeded sentinel and removed seeded tickets. GPS seed now waits for an actual stored fix and stays lost across restarts.
+
+5. PASS Vite build, TypeScript/Prettier, three frontend unit checks and WORKFLOW=1 Playwright. Inspected desktop, tablet, mobile and drawer. Fixed tablet clipping, direction indicators and decimal sorting. Fixed test selector ambiguity and reran through oil-pressure ticket closure, missing tiles, unavailable ML, HTTP 503 and recovery. Expected network failures only during injected outages. Browser runner uses installed Brave via BROWSER because Playwright's optional bundled Chromium extraction stalled.
+
+6. README, demo, engineering notes, license notices, CI workflow and resume bullets written. Native verification passed Ruff, 7 ML, 2 simulator, 2 JUnit, 3 frontend, lint, production build and live smoke. Vite reports a 728 kB minified bundle advisory. CI and containers not run.
+
+7. Native acceptance PASS. Separate source copy, npm ci, fresh PostgreSQL and H2 storage and new development credentials. Two scripts/up native runs, two 12-vehicle fixture smoke passes, 12 distinct device IDs and a second verified TP-112/1798397210 trace. Secrets absent from browser bundle and API snapshot. Actual ML interruption left the fleet usable, Spring restart reconnected with one socket. Compose and GitHub workflow YAML parsed after quoting volumes. Isolated Compose run BLOCKED because docker is absent. See docs/ACCEPTANCE.md.
+
+7. Post-launch repair. Native nohup jobs ended with the command session. Replaced them with detached Node child processes and strengthened startup to require a recent paired GPS + engine sample. Reran scripts/up native and confirmed HTTP from a separate shell after exit.

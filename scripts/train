@@ -1,0 +1,4 @@
+#!/bin/bash
+. scripts/env
+export OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 VECLIB_MAXIMUM_THREADS=2 FIXTURE_ONLY=1
+exec .local/venv/bin/python -u -m ml.train "${1:-.local/Dataset}"

@@ -1,0 +1,5 @@
+[Traccar 6.6](https://github.com/traccar/traccar/tree/fc5ae14952a44c85894e470cad04d4f91e6a3bd2) by Anton Tananaev and contributors runs unchanged as a separate official server (traccar/traccar:6.6 or release zip). See vendor/TRACCAR-LICENSE.txt (Apache 2.0). TruckPulse supplies configuration, provisioning and [forwarding](https://www.traccar.org/forward/) receiver only.
+
+[Comparing-OBDII-to-AI-Prediction](https://github.com/Mirzzo/Comparing-OBDII-to-AI-Prediction/tree/bef9202a7ea25e05baff37bd2c0559f343c89903) © 2026 Mirza Rujanac, MIT. Unmodified Python source subset in vendor/mir with LICENSE. Restore with git clone followed by git checkout bef9202a7ea25e05baff37bd2c0559f343c89903 and copy src, obdii_comparison, README.md, requirements.txt, main.py and LICENSE. Selection and serving wrappers live in ml/.
+
+[SCANIA Component X](https://doi.org/10.5878/bnh5-ka77), Lindgren, Steinert, Andersson Reyna, Kharazian and Magnússon, Scania CV AB, CC BY 4.0. Data not redistributed. Map © OpenStreetMap contributors (ODbL).

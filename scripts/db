@@ -1,0 +1,8 @@
+#!/bin/bash
+. scripts/env
+export PGDATA=$PWD/.local/pg PGPORT=55439 PGUSER=pulse PGPASSWORD=$DB_PASS PGHOST=127.0.0.1
+if [ ! -s "$PGDATA/PG_VERSION" ]; then
+ initdb -U pulse -A scram-sha-256 --pwfile=<(echo "$DB_PASS") -E UTF8 --locale=C
+fi
+pg_ctl status || pg_ctl -l "$PWD/.local/pg.log" -o "-p 55439 -k $PWD/.local -h 127.0.0.1" start
+if ! psql postgres -Atc "select datname from pg_database where datname='pulse'" | grep -qx pulse; then createdb pulse; fi

@@ -1,0 +1,66 @@
+services:
+  db:
+    image: postgres:16.8-alpine
+    environment:
+      POSTGRES_USER: pulse
+      POSTGRES_PASSWORD: ${DB_PASS:?run scripts/up}
+    volumes: ["pg:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "pulse"]
+      interval: 3s
+      retries: 20
+  api:
+    build: backend
+    environment:
+      DB_PASS: ${DB_PASS}
+      TOKEN: ${TOKEN}
+      DB_HOST: db:5432
+      BIND: 0.0.0.0
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL","curl -sf localhost:18081/api/health"]
+      interval: 4s
+      retries: 30
+  tracker:
+    image: traccar/traccar:6.6@sha256:dc73ac1ac1388f97e3259dbbea3bd09d90dccd2df391466ef51826ac591a33f9
+    volumes:
+      - ./.local/docker.xml:/opt/traccar/conf/traccar.xml:ro
+      - track:/opt/traccar/data
+  sim:
+    image: python:3.12.10-slim
+    command: python /run.py
+    volumes: ["./sim/run.py:/run.py:ro"]
+    environment:
+      TOKEN: ${TOKEN}
+      TRACK_PASS: ${TRACK_PASS}
+      API_HOST: api
+      TRACK_HOST: tracker
+    depends_on:
+      api:
+        condition: service_healthy
+      tracker:
+        condition: service_started
+  ml:
+    build:
+      context: .
+      dockerfile: ml/Dockerfile
+    environment:
+      TOKEN: ${TOKEN}
+      FIXTURE_ONLY: ${FIXTURE_ONLY:-}
+    volumes: ["./artifacts:/app/artifacts:ro"]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request;urllib.request.urlopen('http://localhost:18083/health')"]
+      interval: 10s
+  web:
+    build: web
+    ports: ["127.0.0.1:${PORT:-5173}:5173"]
+    depends_on:
+      api:
+        condition: service_healthy
+      ml:
+        condition: service_started
+volumes:
+  pg:
+  track:

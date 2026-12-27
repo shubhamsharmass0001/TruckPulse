@@ -1,0 +1,11 @@
+#!/bin/bash
+set -eu
+dir=${1:-.local/Dataset}/data
+mkdir -p "$dir"
+for name in {train,test,validation}_{operational_readouts,specifications} train_tte {validation,test}_labels; do
+ file="$dir/$name.csv"
+ if [ ! -f "$file" ];then
+ curl -fL --retry 3 "https://api.researchdata.se/dataset/2024-34/3/file/data/$name.csv" -o "$file.part"
+ mv "$file.part" "$file"
+ fi
+done

@@ -1,0 +1,63 @@
+# TruckPulse
+
+An independent commercial fleet engineering portfolio for connected-vehicle monitoring, diagnostic validation and maintenance triage. No OEM affiliation or safety certification. The 12 Bengaluru vehicles and their signals are fictional. GPS transport uses a real Traccar server. Historical Scania analysis runs separately.
+
+![Live fleet overview](docs/screenshots/fleet-1440.png)
+
+## Run locally
+
+From the repository root run `scripts/up` and open [TruckPulse](http://127.0.0.1:5173). No API keys. The launcher creates local credentials in .env. Keep that file private and retain it with the databases.
+
+- **Docker** requires Docker Compose v2, curl and OpenSSL. Only 127.0.0.1:5173 is published. For a fresh project use `COMPOSE_PROJECT_NAME=pulsecheck PORT=15173 scripts/up` in an isolated checkout. Use the same project name for shutdown.
+- **Native Apple Silicon macOS** uses `scripts/up native` with Homebrew PostgreSQL 16 binaries on PATH, uv, Node 22.15+ with npm, curl, unzip and OpenSSL. The launcher downloads Corretto 21, Maven 3.9.9 and the Traccar 6.6 release into .local. The first build requires internet. Allow 8 GB RAM and roughly 6 GB free for native use including training, more for Docker images. Native loopback ports are 5173 web, 18081 Spring, 18082 tracker API, 15055 OsmAnd, 18083 ML and 55439 PostgreSQL. Compose uses 5432 internally.
+- **Historical model** starts in labelled fixture mode on clean checkout. For real inference run `scripts/data`, then `scripts/train` and restart ML. See [ML setup](docs/ML.md) for Python dependencies, configurable paths and validation. The current local workspace has a trained artifact. Data and model binaries stay out of source control.
+- **Shutdown** with `scripts/down` or `scripts/down native`. Restart after changing server code. `scripts/reset` erases seeded TruckPulse history and returns the demo to normal. After fresh positions arrive, `scripts/seed` reintroduces the three showcase scenarios.
+
+## Try it
+
+Open TP-101, choose Overheating, wait about six seconds, acknowledge and assign the ticket. Start work, clear the fault, observe recovery, resolve and close. Prediction Lab has its own data source and step-based classes. [Timed interview script](docs/DEMO.md) · [Detail](docs/screenshots/detail.png) · [Tablet](docs/screenshots/fleet-1024.png) · [Mobile](docs/screenshots/fleet-390.png) · [Lab](docs/screenshots/lab.png)
+
+```mermaid
+flowchart LR
+  Sim[Python simulator] -->|OsmAnd| Tracker[Traccar 6.6]
+  Tracker -->|Authenticated JSON| API[Spring Boot 3]
+  Sim -->|Engine samples| API
+  API -->|Scenarios| Sim
+  API <--> DB[(PostgreSQL 16 + Flyway)]
+  Web[React + Leaflet + Recharts] <-->|REST and WebSocket| API
+  Web -->|Historical replay only| ML[FastAPI]
+  Data[Scania Component X v3] --> Pipeline[Mirzzo features and models]
+  Pipeline -->|Signed local artifact| ML
+```
+
+The same-origin proxy serves the dashboard, /api, /stream and /lab. Secrets stay in the services. See [engineering details](docs/ENGINEERING.md), [source credits and licenses](THIRD_PARTY_NOTICES.md) and [test data provenance](docs/metrics.json).
+
+## Checks and examples
+
+```sh
+scripts/smoke
+curl -fsS http://127.0.0.1:5173/api/state
+curl -fsS http://127.0.0.1:5173/lab/metadata
+python3 scripts/demo.py
+# Native test commands after setup
+scripts/maven test
+( . scripts/env && .local/venv/bin/python -m unittest discover -s ml )
+.local/venv/bin/python -m unittest sim.test_sim
+(cd web && npm run lint && npm run unit && npm run build)
+# Use installed Chromium via BROWSER or install Playwright Chromium
+(cd web && npx playwright install chromium)
+(cd web && npm test && node lab.mjs)
+scripts/integration
+```
+
+`WORKFLOW=1` adds a real oil ticket cycle to the browser test on a normal TP-101. Browser tests refresh screenshots. The native integration trace pauses TP-112 and injects a known coordinate. Only use the scripts on demo data. See [acceptance evidence](docs/ACCEPTANCE.md).
+
+## Troubleshooting
+
+Check `docker compose ps` and `docker compose logs --tail=50` or native .local/*.log. If telemetry is stale, resume the vehicle and check tracker and simulator logs. Registration retries during startup. Offline tiles switch to a schematic. If replay shows Fixture only, verify the signed artifact and matching .env, unset FIXTURE_ONLY and restart ML. If the build fails on occupied ports, stop the previous demo or choose another Compose PORT. Native runs use fixed ports. This trusted-local demo has no operator authentication and should stay on loopback.
+
+## Resume highlights
+
+- Integrated 12 simulated vehicles through Traccar, Spring WebSockets and PostgreSQL, verifying a known GPS fix and speed in the browser.
+- Implemented persistent diagnostic rules and audited ticket transitions, testing 24 concurrent duplicate deliveries against a single incident.
+- Evaluated a five-class classifier and reactive diagnostic proxy on 5,045 held-out Scania vehicles, documenting mean costs of 9.312 and 9.846 and the high false-alarm rate.

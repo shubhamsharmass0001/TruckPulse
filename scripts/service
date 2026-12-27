@@ -1,0 +1,12 @@
+#!/bin/bash
+. scripts/env
+java=$PWD/.local/amazon-corretto-21.jdk/Contents/Home/bin/java
+echo $$ > .local/$1.pid
+exec > .local/$1.log 2>&1
+case "$1" in
+tracker) cd .local/tracker; exec "$java" -Xmx256m -jar tracker-server.jar ../traccar.xml;;
+api) exec "$java" -Xmx320m -jar backend/target/truckpulse-1.jar;;
+sim) exec .local/venv/bin/python sim/run.py;;
+ml) exec .local/venv/bin/python -m uvicorn ml.app:app --port 18083;;
+web) cd web; exec node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 5173 --strictPort;;
+esac

@@ -1,0 +1,27 @@
+name: Verify TruckPulse
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      FIXTURE_ONLY: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.15.0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - run: mvn -B -f backend/pom.xml package
+      - run: pip install -r ml/requirements.txt
+      - run: ruff check --ignore E402 ml sim scripts/*.py && python -m unittest discover -s ml && python -m unittest sim.test_sim
+      - run: cd web && npm ci && npm run lint && npm run unit && npm run build && npx playwright install --with-deps chromium
+      - run: scripts/up && scripts/smoke
+      - run: cd web && npm test && node lab.mjs
+      - if: always()
+        run: docker compose down

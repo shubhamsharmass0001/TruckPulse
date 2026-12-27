@@ -1,0 +1,21 @@
+#!/bin/bash
+set -eu
+python3 - <<'PY'
+import os,json,urllib.request,time
+base=os.getenv('URL','http://127.0.0.1:5173')
+def read(path):
+ return json.load(urllib.request.urlopen(base+path,timeout=5))
+for i in range(60):
+ try:
+  s=read('/api/state')
+  assert len(set(v['id'] for v in s['fleet']))==12
+  assert sum(v['gps'] is not None and bool(v['history']) for v in s['fleet'])>=11
+  m=read('/lab/metadata')
+  assert len(m['classes'])==5 and m['replay']
+  if os.getenv('FIXTURE_ONLY'): assert m['mode']=='Fixture only' and 'metrics' not in m
+  print('PASS',m['mode'],len(s['fleet']),'vehicles')
+  break
+ except Exception:
+  if i==59:raise
+  time.sleep(2)
+PY

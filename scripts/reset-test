@@ -1,0 +1,12 @@
+#!/bin/bash
+. scripts/env
+export PGHOST=127.0.0.1 PGPORT=55439 PGUSER=pulse PGPASSWORD=$DB_PASS PGDATABASE=pulse
+sentinel="UNSEEDED-$$"
+psql -v ON_ERROR_STOP=1 -c "insert into fleet(id,route) values('$sentinel','Scope test'); insert into samples values('$sentinel',1,'engine','{}');"
+scripts/reset
+test "$(psql -Atc "select count(*) from samples where id='$sentinel'")" = 1
+test "$(psql -Atc "select count(*) from tickets where id in(select id from fleet where seeded)")" = 0
+psql -c "delete from samples where id='$sentinel';delete from fleet where id='$sentinel'"
+echo PASS reset
+sleep 5
+scripts/seed

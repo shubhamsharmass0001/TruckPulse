@@ -1,0 +1,31 @@
+#!/bin/bash
+set -eu
+umask 077
+if [ ! -e .env ]; then
+ for key in DB_PASS TOKEN TRACK_PASS; do echo "$key=$(openssl rand -hex 24)"; done > .env
+fi
+set -a
+. ./.env
+set +a
+mkdir -p .local
+config="${CONFIG:-.local/traccar.xml}"
+cat > "$config.$$" <<XML
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties SYSTEM 'http://java.sun.com/dtd/properties.dtd'>
+<properties>
+<entry key="database.driver">org.h2.Driver</entry>
+<entry key="database.url">jdbc:h2:./data/database</entry>
+<entry key="database.user">sa</entry>
+<entry key="database.password">$DB_PASS</entry>
+<entry key="protocols.enable">osmand</entry>
+<entry key="web.port">18082</entry>
+<entry key="web.address">${BIND:-127.0.0.1}</entry>
+<entry key="osmand.address">${BIND:-127.0.0.1}</entry>
+<entry key="osmand.port">15055</entry>
+<entry key="forward.type">json</entry>
+<entry key="forward.url">http://${API_HOST:-127.0.0.1}:18081/internal/gps</entry>
+<entry key="forward.header">X-Token: $TOKEN</entry>
+<entry key="geocoder.enable">false</entry>
+</properties>
+XML
+mv "$config.$$" "$config"

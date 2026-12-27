@@ -1,0 +1,34 @@
+#!/bin/bash
+set -eu
+if [ "${1:-}" != native ] && command -v docker >/dev/null; then
+ export CONFIG=.local/docker.xml API_HOST=api BIND=0.0.0.0
+ . scripts/env
+ docker compose up -d --build
+else
+ bash scripts/db
+ . scripts/env
+ if [ ! -d .local/amazon-corretto-21.jdk ]; then
+  curl -fsSL https://corretto.aws/downloads/latest/amazon-corretto-21-aarch64-macos-jdk.tar.gz | tar xz -C .local
+ fi
+ if [ ! -d .local/apache-maven-3.9.9 ]; then
+  curl -fsSL https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.tar.gz | tar xz -C .local
+ fi
+ if [ ! -f .local/tracker/tracker-server.jar ]; then
+  curl -fsSL https://github.com/traccar/traccar/releases/download/v6.6/traccar-other-6.6.zip -o .local/server.zip
+  unzip -qo .local/server.zip -d .local/tracker
+ fi
+ [ -d .local/venv ] || uv venv --python 3.12 .local/venv
+ uv pip install --python .local/venv/bin/python -r ml/requirements.txt
+ scripts/maven package
+ (cd web && ([ -d node_modules ] || npm ci) && npm run build)
+ for name in api tracker ml sim web; do
+  if [ -e .local/$name.pid ] && kill -0 "$(cat .local/$name.pid)" 2>/dev/null; then continue; fi
+  node -e 'require("node:child_process").spawn("bash",["scripts/service",process.argv[1]],{detached:true,stdio:"ignore"}).unref()' "$name"
+ done
+fi
+for n in {1..90}; do
+ if curl -fs "http://127.0.0.1:${PORT:-5173}/api/state"|grep -Eq '"paired":[0-9]';then echo "http://127.0.0.1:${PORT:-5173}";exit 0;fi
+ sleep 2
+done
+echo 'No GPS. Check service logs.' >&2
+exit 1

@@ -1,0 +1,3 @@
+#!/bin/bash
+set -eu
+curl -fsS -X POST "${URL:-http://127.0.0.1:5173}/api/reset"

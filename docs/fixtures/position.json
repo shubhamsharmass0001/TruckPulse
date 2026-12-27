@@ -1,0 +1,13 @@
+{
+  "device" : {
+    "uniqueId" : "TP-112"
+  },
+  "position" : {
+    "latitude" : 12.99123,
+    "longitude" : 77.67891,
+    "fixTime" : "2026-12-27T18:33:45.000+00:00",
+    "speed" : 20.0,
+    "protocol" : "osmand",
+    "valid" : true
+  }
+}

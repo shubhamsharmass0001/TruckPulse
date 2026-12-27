@@ -1,0 +1,4 @@
+#!/bin/bash
+. scripts/env
+node web/trace.mjs
+PGPASSWORD=$DB_PASS psql -h 127.0.0.1 -p 55439 -U pulse -d pulse -c "select id,ts,payload from samples where id='TP-112' and kind='gps' and payload->>'lat'='12.99123' order by ts desc limit 1"
