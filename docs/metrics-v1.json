@@ -1,0 +1,111 @@
+{
+  "model": "Mirzzo bef9202 \u00b7 logistic_regression \u00b7 expected_cost_minimization",
+  "source": "Scania Component X \u00b7 v3 \u00b7 official test split",
+  "classes": [
+    ">48",
+    "(24, 48]",
+    "(12, 24]",
+    "(6, 12]",
+    "[0, 6]"
+  ],
+  "metrics": {
+    "Logistic regression": {
+      "matrix": [
+        [
+          324,
+          0,
+          8,
+          20,
+          4551
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          25
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          15
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          40
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          60
+        ]
+      ],
+      "macro_f1": 0.029836,
+      "challenge_cost_mean": 9.311992
+    },
+    "Reactive diagnostic proxy": {
+      "matrix": [
+        [
+          0,
+          0,
+          0,
+          0,
+          4903
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          26
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          15
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          41
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          60
+        ]
+      ],
+      "macro_f1": 0.004701,
+      "challenge_cost_mean": 9.84559
+    }
+  },
+  "n": 5045,
+  "validation_cost": {
+    "expected_cost_minimization": 9.374752,
+    "estimator_predict": 12.839873
+  },
+  "input_sha256": {
+    "test_labels.csv": "60f923051d4ba1bef4c81166cf9e8ca01daf3b7a29c73016c6f48a23dcfa0223",
+    "test_operational_readouts.csv": "81f2709cd339e0ff561f5fd3188d7f431680e32400bd788814880d7759615ba1",
+    "test_specifications.csv": "40ac8a111f6d5b416107ec1786f639766ecf1293a1c9c0c0dbf24f14c1c5d0e7",
+    "train_operational_readouts.csv": "e01cb0bd87dfab4c9dbad215d51d81282fc0d413be96d6f819ea872fb7a3c715",
+    "train_specifications.csv": "47cc9a67aee19d5e2ee8620fe8e467490b2125bacc7787ce781ce9f3c1f0c38f",
+    "train_tte.csv": "d8c2379ed7c95a575dd869730b2b3b96d660317f49e57de300518ff3b08d53a5",
+    "validation_labels.csv": "ad876c95c3696f4cfca2d76212ad6bb3cac6b2d2950a4aeaf218ee8b1548d08c",
+    "validation_operational_readouts.csv": "1e1597eec866588c2ad95eb923555ad719c64b3697d9140f9cec6809349809af",
+    "validation_specifications.csv": "a31e832846538dd7a1829108b69420d9377dcd05d6446d8ac1270a974fc58ae2"
+  }
+}

@@ -21,3 +21,5 @@
 7. Native acceptance PASS. Separate source copy, npm ci, fresh PostgreSQL and H2 storage and new development credentials. Two scripts/up native runs, two 12-vehicle fixture smoke passes, 12 distinct device IDs and a second verified TP-112/1798397210 trace. Secrets absent from browser bundle and API snapshot. Actual ML interruption left the fleet usable, Spring restart reconnected with one socket. Compose and GitHub workflow YAML parsed after quoting volumes. Isolated Compose run BLOCKED because docker is absent. See docs/ACCEPTANCE.md.
 
 7. Post-launch repair. Native nohup jobs ended with the command session. Replaced them with detached Node child processes and strengthened startup to require a recent paired GPS + engine sample. Reran scripts/up native and confirmed HTTP from a separate shell after exit.
+
+ML revision 2. Baseline 33beee0 retained at artifacts/previous.bin and docs/metrics-v1.json. Rebuilding signed feature cache. Choose highest validation macro F1 under 5% class-0 false-positive rate, then lower validation challenge cost. No test-based selection.
