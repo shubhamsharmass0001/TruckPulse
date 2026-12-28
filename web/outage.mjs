@@ -6,7 +6,7 @@ const b = await chromium.launch({ executablePath: process.env.BROWSER });
 const p = await b.newPage();
 await p.goto("http://127.0.0.1:5173");
 await p.getByRole("button", { name: "Fleet overview", exact: true }).click();
-const pin = p.locator('.pin[title="TP-101"]');
+const pin = p.locator('.pin[title="DT-101"]');
 const pos = () => pin.evaluate((el) => el.style.transform);
 await pin.waitFor();
 const restart = () => {

@@ -1,7 +1,7 @@
 import { Vector3, Matrix4 } from "three";
 import { model, paint, type Part, type Group } from "./depotModel";
 import { type Pose, type indicators } from "./yardMotion";
-import { Vehicle } from "./domain";
+import { truckBrand, type Vehicle } from "./domain";
 export type View = {
   yaw: number;
   zoom: number;
@@ -276,7 +276,8 @@ export function renderer(canvas: HTMLCanvasElement) {
         new Vector3(x, y, z).applyMatrix4(frames.truck).applyMatrix4(transform);
       const sn = Math.sin(view.yaw + truck.yaw),
         cs = Math.cos(view.yaw + truck.yaw);
-      const p = onBody(sn > 0 ? -1.72 : 1.72, 2.55, -1.3);
+      const side = sn > 0 ? -1 : 1;
+      const p = onBody(side * 1.72, 2.55, -1.45);
       if (Math.abs(sn) >= 0.26 && visible(p, i)) {
         ctx.save();
         ctx.transform(
@@ -290,10 +291,31 @@ export function renderer(canvas: HTMLCanvasElement) {
         ctx.fillStyle = "#2852c5";
         ctx.textAlign = "center";
         ctx.font = "800 1px Arial";
-        ctx.fillText("TruckPulse", 0, 0, 5.8);
+        ctx.fillText(truckBrand.name, 0, 0, 6.65);
         ctx.font = "bold 0.49px monospace";
         ctx.fillStyle = "#445c88";
         ctx.fillText(fleet[i].id, 0, 0.68);
+        ctx.restore();
+      }
+
+      // Anchor the monogram below the cab window, independently of the trailer.
+      const door = onBody(side * 1.62, 1.53, 4.93);
+      if (Math.abs(sn) >= 0.26 && visible(door, i)) {
+        ctx.save();
+        ctx.transform(
+          Math.abs(sn) * scale,
+          Math.sign(sn) * cs * tilt * scale,
+          0,
+          up * scale,
+          door.x,
+          door.y,
+        );
+        ctx.fillStyle = "#162e50";
+        ctx.fillRect(-0.63, -0.39, 1.26, 0.78);
+        ctx.fillStyle = "#fff";
+        ctx.textAlign = "center";
+        ctx.font = "bold 0.8px Arial";
+        ctx.fillText(truckBrand.initials, 0, 0.28, 1.08);
         ctx.restore();
       }
 

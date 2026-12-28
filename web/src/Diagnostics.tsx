@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Fleet, Vehicle } from "./domain";
+import { truckBrand, type Fleet, type Vehicle } from "./domain";
 import { nextAction } from "./operations";
 const systems = [
   {
@@ -69,8 +69,26 @@ export function Diagnostics({
         <path d="M34 67L48 42H83V67Z M92 42H114L124 67H92Z" fill="#192e50" />
         <rect x="142" y="18" width="222" height="73" rx="6" fill="#dce6f9" />
         <path d="M142 18H364M142 89H364" stroke="#4168bf" strokeWidth="4" />
-        <text x="193" y="63" fontWeight="800" fontSize="22" fill="#2952b3">
-          TruckPulse
+        <rect x="69" y="72" width="34" height="21" rx="3" fill="#162e50" />
+        <text
+          x="86"
+          y="88"
+          textAnchor="middle"
+          fontWeight="800"
+          fontSize="15"
+          fill="#fff"
+        >
+          {truckBrand.initials}
+        </text>
+        <text
+          x="253"
+          y="63"
+          textAnchor="middle"
+          fontWeight="800"
+          fontSize="22"
+          fill="#2952b3"
+        >
+          {truckBrand.name}
         </text>
         <rect x="19" y="97" width="349" height="13" rx="4" fill="#314561" />
         {[78, 272, 321].map((x) => (

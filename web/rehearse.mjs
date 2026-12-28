@@ -5,7 +5,7 @@ assert.equal(process.env.DISPOSABLE, "1");
 const url = process.env.URL || "http://127.0.0.1:5173";
 const json = async (path) => (await fetch(url + path)).json();
 assert.equal((await json("/lab/metadata")).mode, "Fixture only");
-const id = "TP-107";
+const id = "DT-107";
 const state = await json("/api/state");
 const vehicle = state.fleet.find((v) => v.id === id);
 assert.ok(vehicle.paired && !vehicle.paused && vehicle.scenario === "Normal");
@@ -20,7 +20,7 @@ let injected = false;
 try {
   await p.goto(url);
   await p.getByRole("button", { name: "Fleet overview", exact: true }).click();
-  const pin = p.locator('.pin[title="TP-107"]');
+  const pin = p.locator('.pin[title="DT-107"]');
   await pin.waitFor();
   const start = performance.now();
   const elapsed = () => (performance.now() - start) / 1000;
@@ -33,7 +33,7 @@ try {
   await pin.click();
   assert.match(await dialog.innerText(), /Simulated telemetry/);
   await click("Inspect Cooling");
-  verifyBefore(20, "TP-107 selected");
+  verifyBefore(20, "DT-107 selected");
   await at(20);
   await dialog
     .getByLabel("Scenario " + id, { exact: true })

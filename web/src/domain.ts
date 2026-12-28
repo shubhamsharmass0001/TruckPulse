@@ -1,3 +1,5 @@
+export const truckBrand = { name: "Daimler Truck", initials: "DT" } as const;
+
 export type Reading = {
   ts: number;
   coolant: number;

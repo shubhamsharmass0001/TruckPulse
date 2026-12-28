@@ -13,7 +13,7 @@ assert.equal(fleet.fleet.length, 12);
 assert.ok(
   fleet.tickets.every(
     (t) =>
-      ["TP-102", "TP-106", "TP-109"].includes(t.id) &&
+      ["DT-102", "DT-106", "DT-109"].includes(t.id) &&
       !t.owner &&
       t.status === "Open",
   ),
@@ -80,13 +80,13 @@ try {
   }
   await click("Stop following");
   await click("Bay camera");
-  await p.locator(".yardRows button").filter({ hasText: "TP-102" }).click();
+  await p.locator(".yardRows button").filter({ hasText: "DT-102" }).click();
   await click("View ticket");
-  await confirmId("TP-102");
+  await confirmId("DT-102");
   await close();
-  await p.locator(".yardRows button").filter({ hasText: "TP-101" }).click();
+  await p.locator(".yardRows button").filter({ hasText: "DT-101" }).click();
   await click("Simulator", p.locator(".yardBottom"));
-  await inspect("TP-101");
+  await inspect("DT-101");
   await click("Pause", dialog);
   await button("Resume", dialog).waitFor();
   await close();
@@ -97,7 +97,7 @@ try {
   });
   await p.setViewportSize({ width: 390, height: 844 });
   await p.locator(".compactActions button").click();
-  await confirmId("TP-101");
+  await confirmId("DT-101");
   await close();
   await click("Menu");
   await button("Close navigation").click({ position: { x: 350, y: 350 } });
@@ -143,7 +143,7 @@ try {
     await heading(name === "Plan workshop" ? "Workshop" : name);
     await click("Maintenance");
   }
-  const ticket = fleet.tickets.find((t) => t.id === "TP-102");
+  const ticket = fleet.tickets.find((t) => t.id === "DT-102");
   const num = ticket.num;
   await click("Replay #" + num);
   await p.locator(".trail").waitFor();
@@ -157,7 +157,7 @@ try {
   }
   await p.locator(".ops details summary").click();
   assert.ok(await p.locator(".ops details[open] p").count());
-  await click("Inspect TP-102");
+  await click("Inspect DT-102");
   for (const [i, name] of ["Cooling", "Oil", "Battery", "GPS"].entries()) {
     await dialog.locator(".componentTabs button").nth(i).click();
     await keyboard(button("Inspect " + name, dialog));
@@ -167,15 +167,15 @@ try {
   await click("Workshop PDF #" + num, dialog);
   assert.equal(
     (await file).suggestedFilename(),
-    "TP-102-incident-" + num + ".pdf",
+    "DT-102-incident-" + num + ".pdf",
   );
   await click("Incident replay", dialog);
-  await click("Inspect TP-102");
+  await click("Inspect DT-102");
   await click("Trip history", dialog);
   await heading("Trips");
   await click("Refresh");
   await p.locator(".trail").waitFor();
-  await click("Inspect TP-102");
+  await click("Inspect DT-102");
   await click("Plan visit", dialog);
   await heading("Workshop");
   console.log(
@@ -191,7 +191,7 @@ try {
       await close();
     }
   }
-  const quality = p.locator(".opsTable tr").filter({ hasText: "TP-107" });
+  const quality = p.locator(".opsTable tr").filter({ hasText: "DT-107" });
   await click("Freeze coolant", quality);
   await button("Restore input", quality).waitFor();
   await click("Restore input", quality);
@@ -202,13 +202,13 @@ try {
     await chip.click();
     assert.equal(await p.getByLabel("Operations vehicle").inputValue(), id);
   }
-  await select("TP-102");
+  await select("DT-102");
   await p.locator(".task button").first().click();
   await heading("Incidents");
   await click("Workshop");
   await p.getByLabel("Technician", { exact: true }).fill("Test technician");
   await click("Book visit");
-  await p.getByText(/Visit booked for TP-102/).waitFor();
+  await p.getByText(/Visit booked for DT-102/).waitFor();
   await click("#" + num);
   await heading("Incidents");
   await click("Shift handover");
@@ -226,11 +226,11 @@ try {
   );
 
   await click("Simulator");
-  await inspect("TP-101");
-  await dialog.getByLabel("Scenario TP-101").selectOption("Oil pressure");
+  await inspect("DT-101");
+  await dialog.getByLabel("Scenario DT-101").selectOption("Oil pressure");
   await click("Acknowledge", dialog);
   const old = (await json("/api/state")).tickets.find(
-    (t) => t.id === "TP-101" && t.fault === "Oil pressure",
+    (t) => t.id === "DT-101" && t.fault === "Oil pressure",
   ).num;
   await dialog.getByLabel("Assignee").fill("Fixture operator");
   await click("Assign", dialog);
@@ -250,7 +250,7 @@ try {
   await click("Maintenance");
   await p
     .locator(".maintenanceRow")
-    .filter({ hasText: "TP-101" })
+    .filter({ hasText: "DT-101" })
     .getByText(/Replay #/)
     .click();
   await click("Prior incident #" + old);

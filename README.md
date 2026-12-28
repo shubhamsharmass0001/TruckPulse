@@ -23,7 +23,9 @@ Start in **3D depot**. Select a truck in the **Fleet** list to follow its trip. 
 
 [Watch the depot tour](docs/screenshots/depot-tour.mp4) · [Bay camera](docs/screenshots/depot-loading.png) · [Live spike](docs/screenshots/depot-heat.png) · [Mobile depot](docs/screenshots/depot-390.png) · [GPS view](docs/screenshots/fleet-1440.png)
 
-Open TP-101, choose Overheating, wait about six seconds, acknowledge and assign the ticket. Start work, clear the fault, observe recovery, resolve and close. Prediction Lab has its own data source and step-based classes. [Timed interview script](docs/DEMO.md) · [Detail](docs/screenshots/detail.png) · [Tablet](docs/screenshots/fleet-1024.png) · [Mobile](docs/screenshots/fleet-390.png) · [Lab](docs/screenshots/lab.png)
+The [Daimler Truck trailer lettering and DT cab badge](docs/screenshots/dt-101.png) appear in the depot and component diagram. The dashboard and dispatcher API use DT-101 through DT-112. Traccar and PostgreSQL retain the original TP-prefixed keys so GPS history, tickets and workshop visits stay linked.
+
+Open DT-101, choose Overheating, wait about six seconds, acknowledge and assign the ticket. Start work, clear the fault, observe recovery, resolve and close. Prediction Lab has its own data source and step-based classes. [Timed interview script](docs/DEMO.md) · [Detail](docs/screenshots/detail.png) · [Tablet](docs/screenshots/fleet-1024.png) · [Mobile](docs/screenshots/fleet-390.png) · [Lab](docs/screenshots/lab.png)
 
 ## Operations
 
@@ -71,15 +73,15 @@ scripts/integration
 
 Run `(cd web && node operations.mjs && node accessibility.mjs)` against a seeded fleet with a saved, outstanding incident. The accessibility suite checks 13 views at three widths. Set `VERBOSE=1` for elements requiring visual review. For native verification, `scripts/check-operations` uses the built backend JAR, a temporary schema on the local PostgreSQL server and free port 18091. With the original dataset, signing key and fitted checkpoints, run `( . scripts/env && FIXTURE_ONLY=1 .local/venv/bin/python -m ml.verify_analysis )` to reproduce validation selection and test matrices without retraining.
 
-Use `(cd web && DISPOSABLE=1 node acceptance.mjs)` and `(cd web && DISPOSABLE=1 node rehearse.mjs)` only on **separate, fresh fixture stacks**. Each creates persistent TP-107 work orders. Set `URL` for an alternate test server.
+Use `(cd web && DISPOSABLE=1 node acceptance.mjs)` and `(cd web && DISPOSABLE=1 node rehearse.mjs)` only on **separate, fresh fixture stacks**. Each creates persistent DT-107 work orders. Set `URL` for an alternate test server.
 
 The full control walkthrough books a visit, creates tickets and **resets demo data**. GitHub Actions runs it last on a disposable Compose stack. To reproduce on a fresh isolated fixture stack, run `(cd web && DISPOSABLE=1 URL=http://127.0.0.1:15173 node controls.mjs)` using that stack's port. Keep your normal installation separate.
 
 See [upstream reproduction](docs/ML.md#reproduce-the-upstream-cli-benchmark) for the full Scania CLI run and signed feature comparison. GitHub Actions uses labelled fixtures to keep the licensed inputs and trained artifacts local.
 
-The motion check expects a running, healthy TP-101. It watches a full cycle and intercepts browser responses to test sustained fault displays without creating tickets. Run `(cd web && LIVE_SPIKE=1 node motion.mjs)` for an additional real simulator spike on a normal TP-101. It restores the normal scenario and checks that no ticket was created.
+The motion check expects a running, healthy DT-101. It watches a full cycle and intercepts browser responses to test sustained fault displays without creating tickets. Run `(cd web && LIVE_SPIKE=1 node motion.mjs)` for an additional real simulator spike on a normal DT-101. It restores the normal scenario and checks that no ticket was created.
 
-`WORKFLOW=1` adds a real oil ticket cycle to the browser test on a normal TP-101. Browser tests refresh screenshots. The native integration trace pauses TP-112 and injects a known coordinate. Only use the scripts on demo data. See [acceptance evidence](docs/ACCEPTANCE.md).
+`WORKFLOW=1` adds a real oil ticket cycle to the browser test on a normal DT-101. Browser tests refresh screenshots. The native integration trace pauses DT-112 and injects a known coordinate. Only use the scripts on demo data. See [acceptance evidence](docs/ACCEPTANCE.md).
 
 ## Troubleshooting
 

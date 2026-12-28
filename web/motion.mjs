@@ -10,7 +10,7 @@ const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 page.setDefaultTimeout(15000);
 const click = (name) => page.getByRole("button", { name, exact: true }).click();
-const id = "TP-101";
+const id = "DT-101";
 const tag = page.locator('[data-truck="' + id + '"]');
 const sim = page.getByLabel("Simulate fault on " + id);
 let restore = false;
@@ -23,7 +23,7 @@ try {
   const truck = state.fleet.find((v) => v.id === id);
   assert.ok(
     !truck.paused && !state.tickets.some((t) => t.id === id && t.active),
-    "Requires TP-101 running without active faults",
+    "Requires DT-101 running without active faults",
   );
   await click("Change animation speed");
   await click("Play animation");
@@ -113,7 +113,7 @@ try {
     if (kind === "oil") {
       await page.waitForFunction(
         () =>
-          document.querySelector('[data-truck="TP-101"]').dataset.phase ===
+          document.querySelector('[data-truck="DT-101"]').dataset.phase ===
           "Safety stop",
       );
       await click("Play animation");

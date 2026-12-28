@@ -1,5 +1,5 @@
 #!/bin/bash
 set -eu
-for spec in TP-102/Overheating TP-106/Battery TP-109/GPS%20loss;do
+for spec in DT-102/Overheating DT-106/Battery DT-109/GPS%20loss;do
  curl -fsS -X POST "${URL:-http://127.0.0.1:5173}/api/control/$spec"
 done

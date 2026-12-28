@@ -6,12 +6,12 @@ const p = await browser.newPage();
 let frames = 0;
 p.on("websocket", (ws) => ws.on("framereceived", () => frames++));
 const control = (action) =>
-  fetch(url + "/api/control/TP-112/" + action, { method: "POST" });
+  fetch(url + "/api/control/DT-112/" + action, { method: "POST" });
 try {
   await control("Pause");
   await p.goto(url);
   await p.getByRole("button", { name: "Fleet overview", exact: true }).click();
-  const pin = p.locator('.pin[title="TP-112"]');
+  const pin = p.locator('.pin[title="DT-112"]');
   await pin.waitFor();
   await p.waitForTimeout(2500);
   const before = frames;
@@ -50,7 +50,7 @@ try {
   assert.equal(await post(ts, process.env.TOKEN), 200);
   assert.equal(await post(ts - 1, process.env.TOKEN), 200);
   assert.deepEqual(await sample(), data);
-  console.log("TP-112/" + ts, data, "PASS websocket frames", frames - before);
+  console.log("DT-112/" + ts, data, "PASS websocket frames", frames - before);
 } finally {
   await control("Resume");
   await browser.close();

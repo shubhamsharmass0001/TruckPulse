@@ -13,7 +13,7 @@ class Lab(unittest.TestCase):
         assert client.post("/predict", json={"id": "FIXTURE-1"}).status_code == 503
 
     def test_reject_live(self):
-        for body in [{"id": "TP-101"}, {"id": "SCANIA-2", "rpm": 3000}]:
+        for body in [{"id": "DT-101"}, {"id": "SCANIA-2", "rpm": 3000}]:
             assert client.post("/predict", json=body).status_code == 422
 
     def test_parity(self):

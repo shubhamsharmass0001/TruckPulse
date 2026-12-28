@@ -47,7 +47,7 @@ test("Forks take the inbound pallet off the deck and return with the other palle
 const vehicle = (reading = {}, flags = {}, tickets = []) =>
   enrich(
     {
-      id: "TP-101",
+      id: "DT-101",
       gps: { ts: 100 },
       scenario: "Overheating",
       history: [{ ts: 100, coolant: 90, oil: 3, battery: 27, ...reading }],
@@ -65,7 +65,7 @@ test("Effects use sensor values independently of scenario names and confirmation
   assert.equal(v.level, 3);
   assert.equal(indicators(v)[0].pending, true);
   const recovering = vehicle({}, {}, [
-    { id: "TP-101", fault: "Overheating", active: true },
+    { id: "DT-101", fault: "Overheating", active: true },
   ]);
   assert.equal(indicators(recovering)[0].kind, "recovering");
   assert.equal(indicators(recovering)[0].pending, false);

@@ -67,15 +67,15 @@ try {
     await times.first().fill(ist(now - 180).slice(11, 16));
     await times.last().fill(ist(now).slice(11, 16));
   }
-  await choose("Vehicle", "TP-102");
+  await choose("Vehicle", "DT-102");
   await p.waitForFunction(
     () => document.querySelectorAll(".opsTable tbody tr").length === 1,
   );
   await getFile("Export CSV", "../.local/efficiency.csv");
   const csv = await readFile("../.local/efficiency.csv", "utf-8");
   assert.match(csv, /L\/100 km/);
-  assert.match(csv, /TP-102/);
-  assert.doesNotMatch(csv, /TP-103/);
+  assert.match(csv, /DT-102/);
+  assert.doesNotMatch(csv, /DT-103/);
   assert.match(csv, /IST/);
   assert.match(csv, /Traccar/);
   if (ist(now).slice(0, 10) === ist(now - 180).slice(0, 10)) {
@@ -172,7 +172,7 @@ try {
   assert.ok(
     await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   );
-  await click("Inspect TP-101");
+  await click("Inspect DT-101");
   await p.locator('dialog [aria-label="Inspect Oil"]').focus();
   await p.keyboard.press("Enter");
   assert.match(await p.locator(".evidence").innerText(), /1.5 bar/);

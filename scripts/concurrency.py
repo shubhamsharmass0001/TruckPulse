@@ -1,4 +1,4 @@
-"""Native-only isolated test on seeded TP-111. Leaves a recovered ticket."""
+"""Native-only isolated test on seeded DT-111. Leaves a recovered ticket."""
 
 import concurrent.futures
 import os
@@ -6,7 +6,7 @@ import time
 from demo import call, wait
 import httpx
 
-vehicle = "TP-111"
+vehicle = "DT-111"
 
 
 def scenario(value):

@@ -3,7 +3,7 @@ import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const url = process.env.URL || "http://127.0.0.1:5173";
 const state = async () => (await fetch(url + "/api/state")).json();
-const id = "TP-107";
+const id = "DT-107";
 const control = async (s) =>
   assert.equal(
     (
@@ -40,7 +40,7 @@ try {
   await row.getByText("Coolant frozen").waitFor();
   await row.getByText("Restore input").click();
   await row.getByText("Fresh").waitFor();
-  console.log("PASS TP-107 frozen sensor detection and recovery");
+  console.log("PASS DT-107 frozen sensor detection and recovery");
   await control("GPS loss");
   await row.getByText("GPS gap").waitFor();
   const sample = await unit();

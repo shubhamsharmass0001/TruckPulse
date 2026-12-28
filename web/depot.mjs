@@ -18,9 +18,14 @@ try {
     p.screenshot({ path: "../docs/screenshots/depot-" + name + ".png" });
   const canvas = p.locator("canvas");
   const pixels = () => canvas.evaluate((el) => el.toDataURL());
-  const tag = p.locator('[data-truck="TP-101"]');
+  const tag = p.locator('[data-truck="DT-101"]');
   await tag.waitFor({ state: "attached" });
-  assert.equal(await p.locator("[data-truck]").count(), 12);
+  assert.deepEqual(
+    await p
+      .locator("[data-truck]")
+      .evaluateAll((tags) => tags.map((tag) => tag.dataset.truck).sort()),
+    Array.from({ length: 12 }, (_, i) => "DT-" + (101 + i)),
+  );
   for (const [width, height] of [
     [1440, 900],
     [1024, 768],
@@ -54,7 +59,10 @@ try {
       return [r.left + r.width / 2, r.bottom + 3];
     });
     await p.mouse.click(...point);
-    assert.match(await p.locator("dialog").innerText(), /TP-101/);
+    assert.match(await p.locator("dialog").innerText(), /DT-101/);
+    const diagram = p.getByLabel("Truck component diagram");
+    assert.match(await diagram.textContent(), /Daimler Truck/);
+    assert.match(await diagram.textContent(), /DT/);
     await p.keyboard.press("Escape");
   };
   await pickTruck();
@@ -108,7 +116,7 @@ try {
   await p.locator(".pin").first().waitFor();
   await click("3D depot");
   await p.waitForFunction(
-    () => document.querySelector('[data-truck="TP-101"]')?.dataset.phase,
+    () => document.querySelector('[data-truck="DT-101"]')?.dataset.phase,
   );
   assert.equal(await tag.getAttribute("data-phase"), phase);
   assert.deepEqual(errors, []);

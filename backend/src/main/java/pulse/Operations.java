@@ -56,14 +56,14 @@ public class Operations {
           'events',coalesce((select json_agg(e order by ts,kind,seq) from events e),'[]'),
           'asof',extract(epoch from now())::bigint)::text
         """,
-        id,
+        TruckIds.device(id),
         from,
         to);
   }
 
   @GetMapping("/quality")
   public List<Map<String, Object>> quality() {
-    return db.queryForList(
+    return TruckIds.report(db.queryForList(
         """
         select f.id,k.kind,coalesce(d.duplicate_count,0) duplicates,coalesce(d.late_count,0) late,
           greatest(0,30-count(s.ts)) missing
@@ -72,16 +72,17 @@ public class Operations {
         left join samples s on s.id=f.id and s.kind=k.kind and not s.late
           and s.ts>floor(extract(epoch from now()))::bigint-60
         where f.seeded group by f.id,k.kind,d.duplicate_count,d.late_count order by f.id,k.kind
-        """);
+        """));
   }
 
   @GetMapping("/efficiency")
   public List<Map<String, Object>> efficiency(
       @RequestParam long from, @RequestParam long to, @RequestParam(defaultValue = "") String id) {
     check(from > 0 && to > from && to - from <= 86400);
+    id = TruckIds.device(id);
     // Use the simulators' actual paired readings. Never integrate across
     // missing fixes or assume a zero burn rate for legacy samples.
-    return db.queryForList(
+    return TruckIds.report(db.queryForList(
         """
 with pairs as (
   select id,ts,
@@ -107,7 +108,7 @@ where seeded and (?='' or f.id=?) group by f.id order by f.id
         id,
         id,
         id,
-        id);
+        id));
   }
 
   record Visit(String id, String technician, int bay, long starts, Map<Integer, Integer> tasks) {}
@@ -123,7 +124,8 @@ where seeded and (?='' or f.id=?) group by f.id order by f.id
             && visit.starts < now() + 366L * 86400
             && visit.bay >= 1
             && visit.bay <= 24);
-    fleet.lock(visit.id);
+    String device = TruckIds.device(visit.id);
+    fleet.lock(device);
     int minutes = 0;
     for (Integer n : visit.tasks.values()) {
       check(n != null && n >= 5 && n <= 480);
@@ -143,7 +145,7 @@ where seeded and (?='' or f.id=?) group by f.id order by f.id
             ends,
             visit.starts,
             visit.bay,
-            visit.id,
+            device,
             visit.technician.strip()))) throw conflict;
     try {
       int num =
@@ -152,7 +154,7 @@ where seeded and (?='' or f.id=?) group by f.id order by f.id
               insert into visits(id,bay,technician,starts,ends) values(?,?,?,?,?) returning num
               """,
               Integer.class,
-              visit.id,
+              device,
               visit.bay,
               visit.technician.strip(),
               visit.starts,
@@ -165,7 +167,7 @@ where seeded and (?='' or f.id=?) group by f.id order by f.id
                 select * from tickets where id=? and num=? and status not in ('Closed','Resolved')
                 for update
                 """,
-                visit.id,
+                device,
                 ticket);
         check(!rows.isEmpty());
         if (Boolean.TRUE.equals(

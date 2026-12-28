@@ -8,7 +8,7 @@ try {
   await p.getByLabel("Replay").selectOption({ index: 1 });
   const panel = p.locator(".lab");
   const text = await panel.innerText();
-  assert.ok(!text.includes("TP-"));
+  assert.ok(!/(TP|DT)-[0-9]/.test(text));
   if (text.includes("Fixture only")) {
     assert.ok(!text.includes("Macro F1"));
     assert.match(text, /No trained predictions/);

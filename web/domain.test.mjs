@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { enrich } from "./src/domain.ts";
-const truck = { id: "TP-001", history: [{ ts: 100 }], gps: { ts: 100 } };
+const truck = { id: "DT-001", history: [{ ts: 100 }], gps: { ts: 100 } };
 test("Stale sensors have unknown health", () => {
   assert.equal(enrich(truck, { now: 110, tickets: [] }).health, null);
 });

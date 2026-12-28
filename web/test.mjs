@@ -51,10 +51,10 @@ try {
   await p.setViewportSize({ width: 1440, height: 900 });
   await click("Fit fleet");
   await p.waitForTimeout(1000);
-  await p.locator('.pin[title="TP-101"]').click();
-  assert.match(await p.locator("dialog").innerText(), /TP-101/);
+  await p.locator('.pin[title="DT-101"]').click();
+  assert.match(await p.locator("dialog").innerText(), /DT-101/);
   await close();
-  assert.match(await p.locator("tbody .picked").innerText(), /TP-101/);
+  assert.match(await p.locator("tbody .picked").innerText(), /DT-101/);
   await p.locator(".queue .scroll button").first().click();
   await p.waitForTimeout(500);
   await snap("detail");

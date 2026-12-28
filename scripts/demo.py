@@ -1,4 +1,4 @@
-"""Rehearse with a normal TP-101. Leaves the ticket audit available."""
+"""Rehearse with a normal DT-101. Leaves the ticket audit available."""
 
 import json
 import os
@@ -25,7 +25,7 @@ def select():
     return [
         t
         for t in call("state")["tickets"]
-        if t["id"] == "TP-101"
+        if t["id"] == "DT-101"
         and t["fault"] == "Overheating"
         and t["status"] != "Closed"
     ]
@@ -40,11 +40,11 @@ def wait(condition):
 
 
 def control(name):
-    call("control/TP-101/" + name, {})
+    call("control/DT-101/" + name, {})
 
 
 if __name__ == "__main__":
-    assert not select(), "Resolve existing TP-101 incident first"
+    assert not select(), "Resolve existing DT-101 incident first"
     control("Spike")
     time.sleep(7)
     assert not select()

@@ -91,7 +91,7 @@ public class Pulse extends TextWebSocketHandler implements WebSocketConfigurer {
 
   @GetMapping("/api/state")
   public JsonNode state() throws Exception {
-    return mapper.readTree(
+    return TruckIds.state(mapper.readTree(
         db.queryForObject(
             """
 select json_build_object('now',extract(epoch from now())::bigint,
@@ -109,7 +109,7 @@ select v.*, (select json_agg(t.ticket order by t.ticket) from visit_tasks t wher
 'tickets',coalesce((select json_agg(t order by num desc) from tickets t),'[]'),
 'events',coalesce((select json_agg(a order by seq desc) from audit a),'[]'))::text
 """,
-            String.class));
+            String.class)));
   }
 
   static double number(JsonNode n, String key, double min, double max) {
@@ -168,6 +168,7 @@ select v.*, (select json_agg(t.ticket order by t.ticket) from visit_tasks t wher
     }
     check(ts > 0 && ts <= now() + 5);
     data.put("ts", ts);
+    id = TruckIds.device(id);
     lock(id);
     Long newest =
         db.queryForObject(
@@ -335,6 +336,7 @@ select v.*, (select json_agg(t.ticket order by t.ticket) from visit_tasks t wher
   @PostMapping("/api/control/{id}/{scenario}")
   @Transactional
   public void control(@PathVariable String id, @PathVariable String scenario) {
+    id = TruckIds.device(id);
     var row = lock(id);
     String action = scenario;
     int seed = (int) row.get("seed");
