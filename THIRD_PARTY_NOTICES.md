@@ -6,4 +6,6 @@
 
 [WareTrack Logistics](https://siddik-web.github.io/waretrack/) by siddik-web was a visual reference for the isometric depot, palette and floating operations panels. TruckPulse uses independently built geometry and interaction code. No WareTrack code or game assets are bundled.
 
+[pdf-lib 1.17.1](https://github.com/Hopding/pdf-lib) generates workshop handovers in the browser. Its [MIT notice](web/public/licenses/pdf-lib.txt) is bundled with the dashboard.
+
 Three.js 0.175.0 provides geometry and math (MIT). Figtree, Bricolage Grotesque and JetBrains Mono variable Latin fonts are bundled through Fontsource under the SIL Open Font License. License files are shipped in web/public/licenses.

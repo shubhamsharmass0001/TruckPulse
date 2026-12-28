@@ -174,15 +174,16 @@ function Efficiency({ s, fleet, open }: Pick<Props, "s" | "fleet" | "open">) {
   const [date, setDate] = useState(day(s.now)),
     [vehicle, pick] = useState(""),
     [band, filter] = useState("All");
-  const from = epoch(date + "T00:00");
+  const [start, begin] = useState(() =>
+      day(s.now - 900) === date ? ist(s.now - 900).slice(11, 16) : "00:00",
+    ),
+    [end, finish] = useState("");
+  const from = epoch(date + "T" + start);
+  const to = end ? epoch(date + "T" + end) : epoch(date + "T00:00") + 86400;
+  const valid = from < to;
   const { rows, error, refresh } = useRows<Report>(
-    date
-      ? "/api/efficiency?from=" +
-          from +
-          "&to=" +
-          (from + 86400) +
-          "&id=" +
-          vehicle
+    valid
+      ? "/api/efficiency?from=" + from + "&to=" + to + "&id=" + vehicle
       : "",
   );
   const cohort = (r: Report) =>
@@ -207,10 +208,10 @@ function Efficiency({ s, fleet, open }: Pick<Props, "s" | "fleet" | "open">) {
     r.id,
     r.route,
     number(r.km),
-    r.samples ? r.idle : "—",
+    r.km != null ? r.idle : "—",
     number(r.litres),
     rate(r),
-    r.samples ? r.brakes : "—",
+    r.km != null ? r.brakes : "—",
     r.samples ? r.incomplete : "—",
   ];
   function exportRows() {
@@ -220,14 +221,16 @@ function Efficiency({ s, fleet, open }: Pick<Props, "s" | "fleet" | "open">) {
           csv([
             [
               ...titles,
-              "Date IST",
+              "From IST",
+              "Until IST",
               "First sample IST",
               "Last sample IST",
               "Source",
             ],
             ...visible.map((r) => [
               ...cells(r),
-              date,
+              ist(from),
+              ist(to),
               r.first_ts ? ist(r.first_ts) : "",
               r.last_ts ? ist(r.last_ts) : "",
               "TruckPulse simulator + Traccar GPS",
@@ -248,7 +251,27 @@ function Efficiency({ s, fleet, open }: Pick<Props, "s" | "fleet" | "open">) {
             type="date"
             max={day(s.now)}
             value={date}
-            onChange={(e) => setDate(e.target.value)}
+            onChange={(e) => {
+              setDate(e.target.value);
+              begin("00:00");
+              finish("");
+            }}
+          />
+        </label>
+        <label>
+          From · IST
+          <input
+            type="time"
+            value={start}
+            onChange={(e) => begin(e.target.value)}
+          />
+        </label>
+        <label>
+          Until · IST
+          <input
+            type="time"
+            value={end}
+            onChange={(e) => finish(e.target.value)}
           />
         </label>
         <label>
@@ -282,14 +305,15 @@ function Efficiency({ s, fleet, open }: Pick<Props, "s" | "fleet" | "open">) {
         </button>
       </div>
       <p>
-        Daily totals from simulated routes and Traccar GPS. Compare vehicles in
-        the same distance group. Only observed intervals count. The fuel rate
-        requires at least 1 km and complete inputs.
+        Simulated routes and Traccar GPS. Leave Until blank for the rest of the
+        day. Compare vehicles in the same distance group. Only observed
+        intervals count. The fuel rate requires at least 1 km and complete
+        inputs.
       </p>
       {error ? (
         <p>Could not load reports. Try Refresh.</p>
-      ) : !date ? (
-        <p>Choose a date.</p>
+      ) : !valid ? (
+        <p>Choose a date and valid start and end times.</p>
       ) : !rows ? (
         <p>Calculating totals…</p>
       ) : !visible.length ? (

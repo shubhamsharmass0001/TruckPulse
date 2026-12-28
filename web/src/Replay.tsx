@@ -28,8 +28,15 @@ export function Replay({
   const [failed, fail] = useState(false),
     [playing, play] = useState(false);
   const [cursor, seek] = useState(0);
-  const from = t ? t.started - 120 : epoch(start);
-  const to = t ? t.started + 120 : from + minutes * 60;
+  const alerts = s.events.filter(
+    (ev) =>
+      ev.num === t?.num && ev.actor === "Rules" && ev.action !== "Recovered",
+  );
+  const [choice, choose] = useState<number>();
+  const alert = alerts.find((ev) => ev.seq === choice) ?? alerts[0];
+  const anchor = alert?.ts ?? t?.started ?? 0;
+  const from = t ? anchor - 120 : epoch(start);
+  const to = t ? anchor + 120 : from + minutes * 60;
   useEffect(() => {
     play(false);
     show(undefined);
@@ -46,7 +53,7 @@ export function Replay({
       .then((d: Timeline) => {
         if (!controller.signal.aborted) {
           show(d);
-          seek(t?.started ?? Math.min(to, Math.max(from, d.asof)));
+          seek(t ? anchor : Math.min(to, Math.max(from, d.asof)));
         }
       })
       .catch(() => {
@@ -96,14 +103,29 @@ export function Replay({
     data?.events.filter((ev) => !t || !ev.num || ev.num === t.num) ?? [];
   const past = related.filter((ev) => ev.ts <= cursor);
   const marker = t
-    ? Math.max(0, Math.min(100, ((t.started - from) * 100) / (end - from || 1)))
+    ? Math.max(0, Math.min(100, ((anchor - from) * 100) / (end - from || 1)))
     : 0;
   return (
     <>
       <div className="opsControls">
         {t ? (
           <>
-            <button onClick={() => workshopPDF(t, v, s)}>
+            {alerts.length > 1 && (
+              <label>
+                Alert time · IST
+                <select
+                  value={alert.seq}
+                  onChange={(e) => choose(+e.target.value)}
+                >
+                  {alerts.map((ev) => (
+                    <option key={ev.seq} value={ev.seq}>
+                      {ist(ev.ts)} · {ev.action}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <button onClick={() => workshopPDF(t, v, s, alert)}>
               <FileDown />
               Workshop PDF
             </button>
@@ -197,7 +219,7 @@ export function Replay({
               {t
                 ? data.asof < to
                   ? "Recording · refresh for new samples"
-                  : "Two minutes either side of first evidence"
+                  : "±2 min around the alert"
                 : "Simulated trail · IST"}
             </span>
             <span>{clock(end)}</span>

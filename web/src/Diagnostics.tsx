@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Vehicle } from "./domain";
+import type { Fleet, Vehicle } from "./domain";
 import { nextAction } from "./operations";
 const systems = [
   {
@@ -39,7 +39,15 @@ const systems = [
     y: 22,
   },
 ] as const;
-export function Diagnostics({ v, now }: { v: Vehicle; now: number }) {
+export function Diagnostics({
+  v,
+  now,
+  events,
+}: {
+  v: Vehicle;
+  now: number;
+  events: Fleet["events"];
+}) {
   const [key, pick] = useState("");
   const component =
     systems.find((x) => x.name === key) ??
@@ -149,7 +157,16 @@ export function Diagnostics({ v, now }: { v: Vehicle; now: number }) {
             <b>
               #{ticket.num} ·{" "}
               {ticket.active
-                ? "Active for " + Math.max(0, now - ticket.started) + " s"
+                ? "Active for " +
+                  Math.max(
+                    0,
+                    now -
+                      (events.find(
+                        (a) =>
+                          a.num === ticket.num && a.action === "Recurrence",
+                      )?.ts ?? ticket.started),
+                  ) +
+                  " s"
                 : "Recovered"}{" "}
               · {ticket.status}
             </b>

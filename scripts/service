@@ -4,7 +4,7 @@ java=$PWD/.local/amazon-corretto-21.jdk/Contents/Home/bin/java
 echo $$ > .local/$1.pid
 exec > .local/$1.log 2>&1
 case "$1" in
-tracker) cd .local/tracker; exec "$java" -Xmx256m -jar tracker-server.jar ../traccar.xml;;
+tracker) mkdir -p .local/tracker/logs .local/tracker/data; cd .local/tracker; exec "$java" -Xmx256m -jar tracker-server.jar ../traccar.xml;;
 api) exec "$java" -Xmx320m -jar backend/target/truckpulse-1.jar;;
 sim) exec .local/venv/bin/python sim/run.py;;
 ml) exec .local/venv/bin/python -m uvicorn ml.app:app --port 18083;;

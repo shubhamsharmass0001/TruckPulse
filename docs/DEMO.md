@@ -2,11 +2,14 @@
 
 ## Dispatcher · 90 seconds
 
-- **0–15 s** — Choose TP-101 near Hebbal on Fleet overview. Confirm speed, location, latest paired timestamp and the simulated source. Return to the table with Escape and verify the selected row.
-- **15–30 s** — Reopen the drawer and choose Overheating. Watch the coolant trend cross 105 °C. Three sustained readings over at least four seconds trigger the rule. Note the evidence, score deduction and ticket number.
-- **30–55 s** — Acknowledge. Enter Asha Rao as assignee, assign and start work. Explain why a repeated high reading updates the same incident.
-- **55–75 s** — Clear fault. Observe the recovery below 98 °C. Recovery leaves the maintenance record open until the dispatcher resolves and closes it.
-- **75–90 s** — Open Maintenance, select Closed, reopen TP-101 and inspect the event trail. A GPS gap has a separate timer and no mechanical penalty.
+Start from a healthy TP-107 with no unresolved tickets. This is the seventh truck, called TP-07 in the brief.
+
+- **0–20 s** — Choose Fleet overview, search for TP-107, open the map marker and inspect Cooling. Confirm speed, last paired timestamp and the simulated source.
+- **20–45 s** — Choose Overheating. Three consecutive readings at or above 105 °C confirm the illustrative alert. Show the component, trend, duration and ticket number.
+- **45–70 s** — Acknowledge, enter Asha Rao as assignee and assign. The rules track sensor state independently of the technician.
+- **70–90 s** — Clear fault. Wait for five consecutive readings at or below 98 °C. Choose Replay on this ticket. Show the original rule event, assignment and recovery. The job stays assigned.
+
+The [browser rehearsal](screenshots/rehearsal.png) completed in 80.3 seconds on an isolated fixture stack. After the timed demo, use Workshop PDF for a one-page handover or choose Plan visit from vehicle details. To finish the ticket, start work, resolve and close.
 
 For the API rehearsal run `python3 scripts/demo.py` with TP-101 normal and no outstanding heat ticket. It records a closed ticket.
 

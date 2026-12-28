@@ -236,7 +236,12 @@ select v.*, (select json_agg(t.ticket order by t.ticket) from visit_tasks t wher
       Long last =
           db.queryForObject(
               "select max(ts) from samples where id=? and kind='gps' and not late", Long.class, id);
-      if (last != null && ts - last >= 10)
+      // A long pause in both streams is not evidence of isolated GPS loss.
+      // Allow the first paired fixes through after a restart or resume.
+      if (last != null
+          && ts - last >= 10
+          && history.size() == 5
+          && ts - history.getLast().get("ts").asLong() <= 12)
         incident(id, "GPS loss", true, last, ts, "No fix for " + (ts - last) + " s · limit 10 s");
     } else incident(id, "GPS loss", false, ts, ts, "Position restored");
     dirty.set(true);

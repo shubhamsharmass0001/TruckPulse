@@ -3,15 +3,23 @@ import { download, ist, nextAction, type Timeline } from "./operations";
 
 // Build the document from an explicit ticket snapshot. No driver fields or
 // notes from other incidents are included. The PDF stays on this device.
-export async function workshopPDF(t: Ticket, v: Vehicle, s: Fleet) {
+export async function workshopPDF(
+  t: Ticket,
+  v: Vehicle,
+  s: Fleet,
+  alert = s.events.find(
+    (a) => a.num === t.num && a.actor === "Rules" && a.action !== "Recovered",
+  ),
+) {
+  const anchor = alert?.ts ?? t.started;
   const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
   const result = await fetch(
     "/api/timeline/" +
       v.id +
       "?from=" +
-      (t.started - 120) +
+      (anchor - 120) +
       "&to=" +
-      (t.started + 120),
+      (anchor + 120),
   );
   if (!result.ok) throw Error("Could not retrieve incident evidence");
   const data: Timeline = await result.json();
@@ -89,20 +97,20 @@ export async function workshopPDF(t: Ticket, v: Vehicle, s: Fleet) {
     545,
   );
   section("Diagnostic evidence", 501);
-  label(t.evidence, 38, 467, 13, bold);
-  const bounds = Math.min(data.asof, t.started + 120);
+  label(alert?.note ?? t.evidence, 38, 467, 13, bold);
+  const bounds = Math.min(data.asof, anchor + 120);
   const rows = data.samples.filter((r) => r.ts <= bounds);
   const missing = (kind: "gps" | "engine") => {
     const stamps = rows.filter((r) => r[kind]).map((r) => r.ts);
     if (!stamps.length) return "No readings";
     return rows.some((r) => !r[kind]) ||
-      [t.started - 120, ...stamps, bounds].some(
+      [anchor - 120, ...stamps, bounds].some(
         (x, i) => i < stamps.length + 1 && (stamps[i] ?? bounds) - x > 4,
       )
       ? "Gaps detected"
       : "Available";
   };
-  row("Capture (IST)", ist(t.started - 120) + " to " + ist(bounds), 436);
+  row("Capture (IST)", ist(anchor - 120) + " to " + ist(bounds), 436);
   row("GPS / engine", missing("gps") + " / " + missing("engine"), 412);
   row(
     "Fuel rate",
@@ -113,7 +121,7 @@ export async function workshopPDF(t: Ticket, v: Vehicle, s: Fleet) {
   );
   row(
     "Window status",
-    bounds < t.started + 120 ? "Still recording" : "Capture interval ended",
+    bounds < anchor + 120 ? "Still recording" : "Capture interval ended",
     364,
   );
   row(

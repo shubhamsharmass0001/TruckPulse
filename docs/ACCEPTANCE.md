@@ -1,5 +1,7 @@
 # Local release acceptance
 
+These are the original baseline checks. See the [latest PDF audit](PDF_AUDIT.md) for the expanded test suite and current model results.
+
 Tested on Apple Silicon macOS, 8 GB RAM, Java 21 (Corretto), Maven 3.9.9, PostgreSQL 16, Traccar 6.6 release server, Python 3.12, Node 26 and Playwright driving installed Brave. Browser commands used `export BROWSER="/Applications/Brave Browser.app/Contents/MacOS/Brave Browser"`. This is a local validation of the demo, without real vehicles.
 
 **BLOCKED — Docker-specific clean start.** No docker executable or daemon. Compose and CI YAML parse locally. The official image tag was verified and pinned to its registry digest. No claim of container execution or hosted CI. A native isolated copy uses new credentials, PostgreSQL and H2 directories, cached toolchains and a fresh npm ci. The original demo was shut down before using the same loopback ports.

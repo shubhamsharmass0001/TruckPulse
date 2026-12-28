@@ -25,6 +25,17 @@ Start in **3D depot**. Select a truck in the **Fleet** list to follow its trip. 
 
 Open TP-101, choose Overheating, wait about six seconds, acknowledge and assign the ticket. Start work, clear the fault, observe recovery, resolve and close. Prediction Lab has its own data source and step-based classes. [Timed interview script](docs/DEMO.md) · [Detail](docs/screenshots/detail.png) · [Tablet](docs/screenshots/fleet-1024.png) · [Mobile](docs/screenshots/fleet-390.png) · [Lab](docs/screenshots/lab.png)
 
+## Operations
+
+Open **Operations** and pick a vehicle under **Trips**. Scrub past stops and GPS gaps. **Incidents** aligns sensor readings, rule changes and ticket events around a selected alert. Use **Workshop PDF** to export one incident. Each export records its capture window and missing inputs.
+
+- **Efficiency** starts with the last 15 minutes of the current IST day. Set a date, interval, truck or distance group, then export the filtered CSV. Older telemetry has no fuel readings. An incomplete interval or a trip under 1 km has no normalized fuel rate.
+- **Data quality** shows missing, duplicate and late readings. Try **Freeze coolant** on a healthy vehicle and restore it after the status changes.
+- **Workshop** combines open jobs for one vehicle and checks bay, vehicle and technician availability. **Shift handover** links unresolved work to incident history.
+- **Prediction Lab** compares assumed costs using fixed Scania validation results. These inputs have no effect on fleet health, model selection or test metrics.
+
+[PDF audit and evidence](docs/PDF_AUDIT.md) · [Incident replay](docs/screenshots/replay-1440.png) · [Workshop planner](docs/screenshots/workshop-1440.png) · [Data quality](docs/screenshots/quality-1440.png)
+
 ```mermaid
 flowchart LR
   Sim[Python simulator] -->|OsmAnd| Tracker[Traccar 6.6]
@@ -57,6 +68,10 @@ scripts/maven test
 (cd web && npm test && node depot.mjs && node motion.mjs && node lab.mjs)
 scripts/integration
 ```
+
+Run `(cd web && node operations.mjs)` against a running fleet with a saved incident. For native verification, `scripts/check-operations` uses the built backend JAR, a temporary schema on the local PostgreSQL server and free port 18091. With the original dataset, signing key and fitted checkpoints, run `( . scripts/env && FIXTURE_ONLY=1 .local/venv/bin/python -m ml.verify_analysis )` to reproduce validation selection and test matrices without retraining.
+
+Use `(cd web && DISPOSABLE=1 node acceptance.mjs)` and `(cd web && DISPOSABLE=1 node rehearse.mjs)` only on **separate, fresh fixture stacks**. Each creates persistent TP-107 work orders. Set `URL` for an alternate test server.
 
 The motion check expects a running, healthy TP-101. It watches a full cycle and intercepts browser responses to test sustained fault displays without creating tickets. Run `(cd web && LIVE_SPIKE=1 node motion.mjs)` for an additional real simulator spike on a normal TP-101. It restores the normal scenario and checks that no ticket was created.
 

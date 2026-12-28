@@ -124,7 +124,9 @@ export function propose(
 }
 export function handover(s: Fleet) {
   return s.tickets
-    .filter((t) => !["Closed", "Resolved"].includes(t.status))
+    .filter(
+      (t) => t.status !== "Closed" && (t.status !== "Resolved" || t.active),
+    )
     .map((t) => ({
       t,
       overdue:

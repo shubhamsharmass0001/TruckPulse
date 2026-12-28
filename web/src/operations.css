@@ -493,3 +493,40 @@
     min-height: 130px;
   }
 }
+.ops nav button:hover,
+.ops nav button[aria-current="page"]:hover {
+  color: #fff !important;
+  background: #176861 !important;
+}
+.ops button.primary:hover,
+.ops .scrub button:hover,
+.ops .vehicleChips [aria-pressed="true"]:hover,
+.componentTabs button[aria-pressed="true"]:hover {
+  background: #0a605b !important;
+  color: white !important;
+}
+.ops .opsTitle h1,
+.ops .opsLead h2 {
+  font-weight: 720;
+  letter-spacing: -0.5px;
+}
+.opsTable th {
+  font-size: 12px;
+}
+.opsTitle select {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ops .task button,
+.unitHeading > div,
+.yardRows button > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.yardRows button > div small,
+.unitHeading strong {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

@@ -248,7 +248,7 @@ function Detail({
             </button>
           )}
         </div>
-        <Diagnostics v={v} now={s.now} />
+        <Diagnostics v={v} now={s.now} events={s.events} />
         <h3>Health · {v.health ?? "Unknown"}</h3>
         <p>
           100 − 40 per heat or oil fault − 20 for battery. GPS has no deduction.
