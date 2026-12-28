@@ -32,7 +32,7 @@ Open **Operations** and pick a vehicle under **Trips**. Scrub past stops and GPS
 - **Efficiency** starts with the last 15 minutes of the current IST day. Set a date, interval, truck or distance group, then export the filtered CSV. Older telemetry has no fuel readings. An incomplete interval or a trip under 1 km has no normalized fuel rate.
 - **Data quality** shows missing, duplicate and late readings. Try **Freeze coolant** on a healthy vehicle and restore it after the status changes.
 - **Workshop** combines open jobs for one vehicle and checks bay, vehicle and technician availability. **Shift handover** links unresolved work to incident history.
-- **Prediction Lab** compares assumed costs using fixed Scania validation results. These inputs have no effect on fleet health, model selection or test metrics.
+- **Prediction Lab** compares [TP3, TP2 and five upstream models](docs/MODEL_REVIEW.md) on validation and test data. TP3 reduced test false alarms from 61 to 45 and missed failures from 135 to 132. Recall remains 7.04%, so this historical comparison is for research only. The cost calculator uses fixed Scania validation results. These inputs have no effect on fleet health, model selection or test metrics.
 
 [PDF audit and evidence](docs/PDF_AUDIT.md) · [Incident replay](docs/screenshots/replay-1440.png) · [Workshop planner](docs/screenshots/workshop-1440.png) · [Data quality](docs/screenshots/quality-1440.png)
 

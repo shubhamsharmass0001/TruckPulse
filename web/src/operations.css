@@ -530,3 +530,65 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+
+.comparisonPanel {
+  border: 1px solid var(--line);
+  margin: 18px 0;
+  background: white;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.comparisonHeading {
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+}
+.comparisonHeading h3 {
+  margin: 0 0 4px;
+}
+.splitPicker {
+  display: flex;
+  padding: 4px;
+  background: #edf1f7;
+  border-radius: 10px;
+}
+.lab .splitPicker button {
+  background: transparent;
+  margin: 0;
+  border: none;
+  color: #364864;
+  padding: 7px 12px;
+}
+.lab .splitPicker button[aria-pressed="true"] {
+  color: white;
+  background: #2450c8 !important;
+}
+.comparisonPanel tr {
+  cursor: default;
+}
+.comparisonPanel tbody tr:first-child {
+  background: #e6f7f3;
+  color: #095952;
+  font-weight: 700;
+}
+.comparisonPanel td:first-child span {
+  margin-left: 8px;
+  background: #10685f;
+  color: white;
+  font-size: 11px;
+  padding: 3px 6px;
+  border-radius: 6px;
+}
+.comparisonPanel td:nth-child(n + 3),
+.comparisonPanel th:nth-child(n + 3) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.comparisonPanel > p {
+  margin: 12px 18px;
+  color: var(--mute);
+  font-size: 13px;
+}

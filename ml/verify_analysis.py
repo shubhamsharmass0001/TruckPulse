@@ -6,8 +6,11 @@ import json
 from pathlib import Path
 import sys
 import joblib
+import pandas as pd
 from ml.app import sign
 from ml.cache import fingerprint
+from ml.detector import ForestPolicy, compare_detectors, REVISION
+from ml.recent import REVISION as RATES_REVISION
 from ml.decision import compare, select, stats, predict
 from maintenance_prediction.modeling import split_features_and_target
 
@@ -39,22 +42,46 @@ def verify(root):
     del train
     fits = (key, "no-id-v1")
     policies = []
-    for name in dict.fromkeys(r["name"] for r in report["validation"]):
+    for name in (
+        "reactive_baseline",
+        "logistic_regression",
+        "random_forest",
+        "catboost",
+        "catboost_two_stage",
+    ):
         candidate = read_checkpoint(name, fits)
         policies.extend(compare(name, candidate, valid[keys], labels))
         del candidate
+    forest = read_checkpoint("random_forest", fits)
+    detectors = read_checkpoint("share_detectors", (key, REVISION))
+    temporal = read_checkpoint("rate_boost", (key, REVISION, RATES_REVISION))
+
+    def augmented(split, frame):
+        recent = read_checkpoint("recent_" + split, (key, RATES_REVISION))
+        return pd.concat([frame[keys], recent], axis=1)
+
+    policy = ForestPolicy(forest, detectors, temporal, "trend_blend")
+    policies.extend(compare_detectors(policy, augmented("validation", valid), labels))
     assert policies == report["validation"]
     winner = select(policies)
     assert winner == report["selection"]
-    selected = read_checkpoint(winner["name"], fits)
-    preds = predict(selected, test[keys], winner["decode"], winner["threshold"])
+    policy.name = winner["name"]
+    prior = predict(forest, test[keys], "validation_gate", 0.65)
+    assert stats(observed, prior) == report["prior"]
+    assert (
+        report["benchmark"]
+        == json.loads(Path("docs/upstream-benchmark.json").read_text())["models"]
+    )
+    preds = predict(
+        policy, augmented("test", test), winner["decode"], winner["threshold"]
+    )
     proxy = read_checkpoint("reactive_baseline", fits).predict(test[keys])
     assert stats(observed, preds) == report["metrics"][winner["name"]]
     assert stats(observed, proxy) == report["metrics"]["Reactive diagnostic proxy"]
     print(
         "PASS 9 input hashes, independent splits,",
         len(policies),
-        "validation policies and both held-out matrices",
+        "validation policies and all three test matrices",
     )
 
 

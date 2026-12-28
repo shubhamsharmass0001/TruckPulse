@@ -4,6 +4,7 @@ import numpy as np
 from maintenance_prediction import modeling as m
 
 LIMIT = 0.05
+ALARM_BUDGET = 0.01
 GATE = "validation_gate"
 
 
@@ -72,6 +73,30 @@ def compare(name, model, x, y):
 
 
 def select(rows):
+    if any(r["name"].startswith("share_") for r in rows):
+        prior = next(
+            (
+                r
+                for r in rows
+                if r["name"] == "random_forest"
+                and r["decode"] == GATE
+                and r["threshold"] == 0.65
+            ),
+            None,
+        )
+        if prior is None:
+            raise ValueError("Cannot verify TP2 validation baseline at 0.65")
+        eligible = [
+            r
+            for r in rows
+            if r["name"] != "reactive_baseline"
+            and r["fpr"] <= ALARM_BUDGET
+            and r["false_alarms"] < prior["false_alarms"]
+            and r["missed"] < prior["missed"]
+            and r["macro_f1"] >= prior["macro_f1"]
+        ]
+        return min(eligible, key=lambda r: (r["missed"], *rank(r)), default=prior)
+    # Reproduce the archived revision 2 selection protocol.
     return min(
         (r for r in rows if r["name"] != "reactive_baseline" and r["fpr"] <= LIMIT),
         key=rank,

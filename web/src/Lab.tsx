@@ -22,6 +22,11 @@ function title(key: string) {
         random_forest: "Random forest",
         catboost: "CatBoost",
         catboost_two_stage: "Two-stage CatBoost",
+        share_forest: "Histogram forest",
+        share_extra: "Histogram extra trees",
+        share_blend: "Histogram ensemble",
+        rate_boost: "Rate CatBoost",
+        trend_blend: "Trend ensemble",
         reactive_baseline: "Reactive proxy",
         estimator_predict: "Native decision",
         expected_cost_minimization: "Minimum cost",
@@ -96,6 +101,124 @@ function Estimate({ model, proxy }: { model: Candidate; proxy: Candidate }) {
     </article>
   );
 }
+type Benchmark = {
+  name: string;
+  decode: string;
+  validation: Metrics;
+  test: Metrics;
+};
+function Benchmarks({
+  data,
+  current,
+  chosen,
+}: {
+  data: Report;
+  current: Metrics;
+  chosen: Candidate;
+}) {
+  const [split, setSplit] = useState<"validation" | "test">("test");
+  const old = data.validation?.find(
+    (r) =>
+      r.name === "random_forest" &&
+      r.decode === "validation_gate" &&
+      r.threshold === 0.65,
+  );
+  if (!data.benchmark || !data.prior || !old) return null;
+  const rows = [
+    {
+      label: "TP3 · " + title(chosen.name),
+      decision: "Score ≥ " + chosen.threshold,
+      metrics: split === "test" ? current : chosen,
+    },
+    {
+      label: "TP2 · Random forest",
+      decision: "Score ≥ " + old.threshold,
+      metrics: split === "test" ? data.prior : old,
+    },
+    ...data.benchmark.map((row) => ({
+      label: title(row.name),
+      decision: title(row.decode),
+      metrics: row[split],
+    })),
+  ];
+  const { normal, fault } = summary(rows[0].metrics);
+  return (
+    <section className="comparisonPanel">
+      <div className="comparisonHeading">
+        <div>
+          <h3>Model comparison</h3>
+          <small>
+            {(normal + fault).toLocaleString("en-US")} historical vehicles ·{" "}
+            {normal.toLocaleString("en-US")} outside the 48-step window ·{" "}
+            {fault} within it
+          </small>
+        </div>
+        <div className="splitPicker" role="group" aria-label="Comparison split">
+          <button
+            aria-pressed={split === "validation"}
+            onClick={() => setSplit("validation")}
+          >
+            Validation
+          </button>
+          <button
+            aria-pressed={split === "test"}
+            onClick={() => setSplit("test")}
+          >
+            Test results
+          </button>
+        </div>
+      </div>
+      <div
+        className="overflow-auto"
+        tabIndex={0}
+        role="region"
+        aria-label="Model results"
+      >
+        <table aria-label="Historical models">
+          <thead>
+            <tr>
+              {[
+                "Policy",
+                "Decision",
+                "False alarms",
+                "Missed failures",
+                "Recall",
+                "Macro F1",
+                "Mean cost",
+              ].map((s) => (
+                <th key={s}>{s}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r, i) => {
+              const s = summary(r.metrics);
+              return (
+                <tr key={r.label}>
+                  <td>
+                    {r.label} {i === 0 && <span>Active</span>}
+                  </td>
+                  <td>{r.decision}</td>
+                  <td>{s.alarms.toLocaleString("en-US")}</td>
+                  <td>{s.missed}</td>
+                  <td>{pct(1 - s.missed / s.fault)}</td>
+                  <td>{r.metrics.macro_f1.toFixed(4)}</td>
+                  <td>{r.metrics.challenge_cost_mean.toFixed(3)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p>
+        The five upstream rows use their original decisions. Both upstream
+        CatBoost models include vehicle IDs. TP2 and TP3 exclude them. Test
+        results are retrospective.
+      </p>
+    </section>
+  );
+}
+
 function Comparison({ data }: { data: Report }) {
   if (!data.metrics || !data.selection || !data.validation || !data.prior)
     return null;
@@ -145,12 +268,14 @@ function Comparison({ data }: { data: Report }) {
         vehicles within 48 steps of failure. False alarms count all alerts on
         class 0. Research use only.
       </p>
+      <Benchmarks data={data} current={current} chosen={best} />
       <details>
         <summary>Validation comparison · {data.validation_n} vehicles</summary>
         <p>
-          Highest five-class macro F1 with at most 5% false alarms among class 0
-          vehicles. Lower cost breaks ties. The reactive proxy is a reference
-          only.
+          {data.benchmark
+            ? "TP3 candidates must reduce both error counts against TP2, preserve macro F1 and keep validation false positives at or below 1%. Fewest misses wins, followed by macro F1 and lower mean cost. These fits exclude vehicle IDs."
+            : "Highest five-class macro F1 with at most 5% false alarms among class 0 vehicles. Lower cost breaks ties."}{" "}
+          The reactive proxy is a reference only.
         </p>
         <div className="overflow-auto">
           <table>
@@ -206,6 +331,7 @@ function Comparison({ data }: { data: Report }) {
   );
 }
 type Report = {
+  benchmark?: Benchmark[];
   validation?: Candidate[];
   selection?: Candidate;
   validation_n?: number;
@@ -225,6 +351,8 @@ export function Lab() {
       fault_score?: number;
       costs: number[];
       proxy_evidence: string;
+      previous?: number;
+      detector_scores?: Record<string, number>;
       baseline: number;
       actual: number;
     }>(),
@@ -323,6 +451,25 @@ export function Lab() {
                 <br />
               </>
             )}
+            {result.detector_scores && (
+              <>
+                TP2 predicted class {result.previous}.{" "}
+                {data.selection?.name === "trend_blend"
+                  ? "TP3 weights recent rates at 50% and each histogram score at 25%."
+                  : data.selection?.name === "share_blend"
+                    ? "TP3 averages both histogram scores."
+                    : "TP3 uses the " +
+                      title(data.selection?.name ?? "") +
+                      " score."}{" "}
+                At or above the cutoff, the TP2 forest selects the failure
+                window.
+                <br />
+                {Object.entries(result.detector_scores)
+                  .map(([key, value]) => title(key) + " " + value.toFixed(3))
+                  .join(" · ")}
+                <br />
+              </>
+            )}
             Estimated challenge costs by class (0–4) ·{" "}
             {result.costs.join(" / ")}
             <br />
@@ -340,8 +487,8 @@ export function Lab() {
       {data.metrics && (
         <>
           <p>
-            {data.model} · {data.n} held-out vehicles · Rows are actual classes
-            0–4, columns predicted 0–4
+            {data.model} · {data.n} historical test vehicles · Rows are actual
+            classes 0–4, columns predicted 0–4
           </p>
           <small>
             The diagnostic proxy counts unusual sensor readings. The classifier

@@ -1,0 +1,735 @@
+{
+  "prior": {
+    "matrix": [
+      [
+        324,
+        0,
+        8,
+        20,
+        4551
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        25
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        15
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        40
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        60
+      ]
+    ],
+    "macro_f1": 0.029836,
+    "challenge_cost_mean": 9.311992
+  },
+  "model": "TP2 \u00b7 Mirzzo bef9202 \u00b7 random_forest \u00b7 validation_gate \u2265 0.65",
+  "source": "Scania Component X \u00b7 v3 \u00b7 official test split",
+  "classes": [
+    ">48",
+    "(24, 48]",
+    "(12, 24]",
+    "(6, 12]",
+    "[0, 6]"
+  ],
+  "metrics": {
+    "random_forest": {
+      "matrix": [
+        [
+          4842,
+          3,
+          4,
+          3,
+          51
+        ],
+        [
+          24,
+          0,
+          0,
+          0,
+          2
+        ],
+        [
+          13,
+          0,
+          0,
+          0,
+          2
+        ],
+        [
+          39,
+          0,
+          1,
+          0,
+          1
+        ],
+        [
+          59,
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "macro_f1": 0.199451,
+      "challenge_cost_mean": 10.828741,
+      "false_alarms": 61,
+      "fpr": 0.012441362431164593,
+      "missed": 135,
+      "recall": 0.04929577464788732
+    },
+    "Reactive diagnostic proxy": {
+      "matrix": [
+        [
+          0,
+          0,
+          0,
+          0,
+          4903
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          26
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          15
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          41
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          60
+        ]
+      ],
+      "macro_f1": 0.004701,
+      "challenge_cost_mean": 9.84559,
+      "false_alarms": 4903,
+      "fpr": 1.0,
+      "missed": 0,
+      "recall": 1.0
+    }
+  },
+  "n": 5045,
+  "validation": [
+    {
+      "name": "reactive_baseline",
+      "decode": "estimator_predict",
+      "threshold": null,
+      "matrix": [
+        [
+          0,
+          0,
+          0,
+          0,
+          4910
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          16
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          14
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          30
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          76
+        ]
+      ],
+      "macro_f1": 0.005935,
+      "challenge_cost_mean": 9.82283,
+      "false_alarms": 4910,
+      "fpr": 1.0,
+      "missed": 0,
+      "recall": 1.0
+    },
+    {
+      "name": "logistic_regression",
+      "decode": "estimator_predict",
+      "threshold": null,
+      "matrix": [
+        [
+          2044,
+          2745,
+          5,
+          98,
+          18
+        ],
+        [
+          4,
+          12,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          12,
+          0,
+          0,
+          0
+        ],
+        [
+          7,
+          23,
+          0,
+          0,
+          0
+        ],
+        [
+          12,
+          62,
+          0,
+          1,
+          1
+        ]
+      ],
+      "macro_f1": 0.123034,
+      "challenge_cost_mean": 12.845224,
+      "false_alarms": 2866,
+      "fpr": 0.5837067209775968,
+      "missed": 25,
+      "recall": 0.8161764705882353
+    },
+    {
+      "name": "logistic_regression",
+      "decode": "expected_cost_minimization",
+      "threshold": null,
+      "matrix": [
+        [
+          338,
+          121,
+          45,
+          241,
+          4165
+        ],
+        [
+          0,
+          1,
+          1,
+          2,
+          12
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          14
+        ],
+        [
+          0,
+          0,
+          2,
+          1,
+          27
+        ],
+        [
+          0,
+          2,
+          1,
+          2,
+          71
+        ]
+      ],
+      "macro_f1": 0.036575,
+      "challenge_cost_mean": 9.385256,
+      "false_alarms": 4572,
+      "fpr": 0.9311608961303462,
+      "missed": 0,
+      "recall": 1.0
+    },
+    {
+      "name": "random_forest",
+      "decode": "estimator_predict",
+      "threshold": null,
+      "matrix": [
+        [
+          4908,
+          0,
+          0,
+          0,
+          2
+        ],
+        [
+          16,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          14,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          30,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          76,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "macro_f1": 0.197227,
+      "challenge_cost_mean": 11.37931,
+      "false_alarms": 2,
+      "fpr": 0.0004073319755600815,
+      "missed": 136,
+      "recall": 0.0
+    },
+    {
+      "name": "random_forest",
+      "decode": "expected_cost_minimization",
+      "threshold": null,
+      "matrix": [
+        [
+          24,
+          1,
+          7,
+          18,
+          4860
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          16
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          14
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          30
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          76
+        ]
+      ],
+      "macro_f1": 0.007939,
+      "challenge_cost_mean": 9.768331,
+      "false_alarms": 4886,
+      "fpr": 0.9951120162932791,
+      "missed": 0,
+      "recall": 1.0
+    },
+    {
+      "name": "random_forest",
+      "decode": "validation_gate",
+      "threshold": 0.65,
+      "matrix": [
+        [
+          4828,
+          1,
+          4,
+          3,
+          74
+        ],
+        [
+          16,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          14,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          29,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          69,
+          0,
+          1,
+          0,
+          6
+        ]
+      ],
+      "macro_f1": 0.211128,
+      "challenge_cost_mean": 10.881094,
+      "false_alarms": 82,
+      "fpr": 0.01670061099796334,
+      "missed": 128,
+      "recall": 0.058823529411764705
+    },
+    {
+      "name": "catboost",
+      "decode": "estimator_predict",
+      "threshold": null,
+      "matrix": [
+        [
+          4883,
+          0,
+          0,
+          4,
+          23
+        ],
+        [
+          16,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          14,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          29,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          74,
+          0,
+          0,
+          0,
+          2
+        ]
+      ],
+      "macro_f1": 0.204619,
+      "challenge_cost_mean": 11.152002,
+      "false_alarms": 27,
+      "fpr": 0.0054989816700610995,
+      "missed": 133,
+      "recall": 0.022058823529411766
+    },
+    {
+      "name": "catboost",
+      "decode": "expected_cost_minimization",
+      "threshold": null,
+      "matrix": [
+        [
+          0,
+          0,
+          0,
+          0,
+          4910
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          16
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          14
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          30
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          76
+        ]
+      ],
+      "macro_f1": 0.005935,
+      "challenge_cost_mean": 9.82283,
+      "false_alarms": 4910,
+      "fpr": 1.0,
+      "missed": 0,
+      "recall": 1.0
+    },
+    {
+      "name": "catboost",
+      "decode": "validation_gate",
+      "threshold": 0.76,
+      "matrix": [
+        [
+          4709,
+          1,
+          9,
+          64,
+          127
+        ],
+        [
+          16,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          14,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          25,
+          1,
+          0,
+          2,
+          2
+        ],
+        [
+          68,
+          0,
+          0,
+          3,
+          5
+        ]
+      ],
+      "macro_f1": 0.210953,
+      "challenge_cost_mean": 10.74891,
+      "false_alarms": 201,
+      "fpr": 0.040936863543788185,
+      "missed": 123,
+      "recall": 0.09558823529411764
+    },
+    {
+      "name": "catboost_two_stage",
+      "decode": "estimator_predict",
+      "threshold": null,
+      "matrix": [
+        [
+          4856,
+          0,
+          1,
+          0,
+          53
+        ],
+        [
+          16,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          14,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          29,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          71,
+          0,
+          0,
+          0,
+          5
+        ]
+      ],
+      "macro_f1": 0.211096,
+      "challenge_cost_mean": 10.908641,
+      "false_alarms": 54,
+      "fpr": 0.010997963340122199,
+      "missed": 130,
+      "recall": 0.04411764705882353
+    },
+    {
+      "name": "catboost_two_stage",
+      "decode": "validation_gate",
+      "threshold": 0.55,
+      "matrix": [
+        [
+          4796,
+          3,
+          3,
+          0,
+          108
+        ],
+        [
+          16,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          14,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          28,
+          0,
+          0,
+          0,
+          2
+        ],
+        [
+          69,
+          0,
+          0,
+          0,
+          7
+        ]
+      ],
+      "macro_f1": 0.209606,
+      "challenge_cost_mean": 10.74891,
+      "false_alarms": 114,
+      "fpr": 0.023217922606924644,
+      "missed": 127,
+      "recall": 0.0661764705882353
+    }
+  ],
+  "validation_n": 5046,
+  "selection": {
+    "name": "random_forest",
+    "decode": "validation_gate",
+    "threshold": 0.65,
+    "matrix": [
+      [
+        4828,
+        1,
+        4,
+        3,
+        74
+      ],
+      [
+        16,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        14,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        29,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        69,
+        0,
+        1,
+        0,
+        6
+      ]
+    ],
+    "macro_f1": 0.211128,
+    "challenge_cost_mean": 10.881094,
+    "false_alarms": 82,
+    "fpr": 0.01670061099796334,
+    "missed": 128,
+    "recall": 0.058823529411764705
+  },
+  "input_sha256": {
+    "test_labels.csv": "60f923051d4ba1bef4c81166cf9e8ca01daf3b7a29c73016c6f48a23dcfa0223",
+    "test_operational_readouts.csv": "81f2709cd339e0ff561f5fd3188d7f431680e32400bd788814880d7759615ba1",
+    "test_specifications.csv": "40ac8a111f6d5b416107ec1786f639766ecf1293a1c9c0c0dbf24f14c1c5d0e7",
+    "train_operational_readouts.csv": "e01cb0bd87dfab4c9dbad215d51d81282fc0d413be96d6f819ea872fb7a3c715",
+    "train_specifications.csv": "47cc9a67aee19d5e2ee8620fe8e467490b2125bacc7787ce781ce9f3c1f0c38f",
+    "train_tte.csv": "d8c2379ed7c95a575dd869730b2b3b96d660317f49e57de300518ff3b08d53a5",
+    "validation_labels.csv": "ad876c95c3696f4cfca2d76212ad6bb3cac6b2d2950a4aeaf218ee8b1548d08c",
+    "validation_operational_readouts.csv": "1e1597eec866588c2ad95eb923555ad719c64b3697d9140f9cec6809349809af",
+    "validation_specifications.csv": "a31e832846538dd7a1829108b69420d9377dcd05d6446d8ac1270a974fc58ae2"
+  }
+}

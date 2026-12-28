@@ -17,6 +17,8 @@ class Output(Strict):
     fault_score: float = Field(ge=0, le=1)
     costs: list[float] = Field(min_length=5, max_length=5)
     proxy_evidence: str
+    previous: int | None = Field(default=None, ge=0, le=4)
+    detector_scores: dict[str, float] | None = None
 
 
 class Metric(Strict):
@@ -36,7 +38,15 @@ class Candidate(Metric):
     threshold: float | None = None
 
 
+class Benchmark(Strict):
+    name: str
+    decode: str
+    validation: Metric
+    test: Metric
+
+
 class Metadata(Strict):
+    benchmark: list[Benchmark] | None = None
     validation: list[Candidate] | None = None
     prior: Metric | None = None
     selection: Candidate | None = None

@@ -9,6 +9,7 @@ from sklearn.metrics import confusion_matrix
 
 from ml.verify_analysis import read_checkpoint
 from ml.cache import fingerprint
+from ml.decision import stats
 from maintenance_prediction.modeling import evaluate_predictions
 
 
@@ -57,7 +58,9 @@ def verify_reports(out, labels):
         "catboost",
         "catboost_two_stage",
     }
+    comparison = []
     for name, results in metrics.items():
+        entry = dict(name=name, decode=results["training_setup"]["prediction_decoding"])
         assert (out / "models" / f"{name}.joblib").stat().st_size > 0
         for split in ("validation", "test"):
             prefix = f"{name}_{split}"
@@ -72,9 +75,21 @@ def verify_reports(out, labels):
             )
             expected = confusion_matrix(truth, pred, labels=range(5))
             assert matrix.values.tolist() == expected.tolist()
+            entry[split] = stats(truth, pred)
             print("PASS", prefix, len(predictions), results[split]["macro_f1"])
+        comparison.append(entry)
+    return comparison
 
 
 if __name__ == "__main__":
     output = Path(".local/cli-audit")
-    verify_reports(output, verify_features(output))
+    import sys
+
+    archive = Path("docs/upstream-benchmark.json")
+    benchmark = dict(
+        input_sha256=fingerprint(Path(".local/Dataset")),
+        models=verify_reports(output, verify_features(output)),
+    )
+    if sys.argv[1:] == ["--export"]:
+        archive.write_text(json.dumps(benchmark, indent=2) + "\n")
+    assert json.loads(archive.read_text()) == benchmark

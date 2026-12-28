@@ -34,10 +34,12 @@ The seventh vehicle is TP-107 in this fleet. Evidence below combines clean fixtu
 |---|---|---|
 | P5_01 Inputs | Pass | Scania Component X v3, upstream revision bef9202. [Independent re-score](../ml/verify_analysis.py) verified nine input hashes and disjoint vehicle splits. Raw inputs, fitted checkpoints and secrets stay local. |
 | P5_02 Upstream commands | Pass | Ran the pinned CLI with `prepare-features` and `run --reuse-features` on the complete v3 dataset. All three feature files matched signed checkpoints byte for byte. [Verification](../ml/verify_upstream.py) reproduced metrics and confusion matrices for all five models on both splits. See [commands and results](ML.md#reproduce-the-upstream-cli-benchmark). |
-| P5_03 Selection | Pass | Eleven policies on 5,046 validation vehicles compared logistic regression, random forest, CatBoost and two-stage CatBoost. Random forest at 0.65 had macro F1 0.211128 and 1.67% class-0 false positives. The comparison receives the locked model explicitly. |
+| P5_03 Selection | Pass | At the time of the PDF audit, eleven policies on 5,046 validation vehicles compared logistic regression, random forest, CatBoost and two-stage CatBoost. Random forest at 0.65 had macro F1 0.211128 and 1.67% class-0 false positives. The comparison receives the locked model explicitly. |
 | P5_04 Horizon | Pass | [Lab](screenshots/lab.png) reports five classes in dataset steps. Boundaries are >48, (24,48], (12,24], (6,12] and [0,6]. |
 | P5_05 Serving | Pass | [Signed model check](../scripts/verify-model) verified 15 FastAPI decisions against offline outputs. ML tests cover schema, ordering and signatures. The fresh fixture hid measured results and trained inference. |
-| P5_06 Trade-offs | Pass | Recomputed both five-class test matrices and costs on 5,045 vehicles. Macro F1 0.199451, 61 false alarms among 4,903 class-0 vehicles, 135 missed failures among 142. The earlier model release had already seen this split. See [model review](MODEL_REVIEW.md) and [metrics](metrics.json). |
+| P5_06 Trade-offs | Pass | Recomputed both five-class test matrices and costs on 5,045 vehicles. Macro F1 0.199451, 61 false alarms among 4,903 class-0 vehicles, 135 missed failures among 142. The earlier model release had already seen this split. See [model review](MODEL_REVIEW.md) and [TP2 metrics](metrics-v2.json). |
+
+**After the audit** the [TP3 review](MODEL_REVIEW.md) added five detection policies and verified both errors decreased. The original PDF evidence above describes TP2.
 
 ## Page 6 · Extensions
 

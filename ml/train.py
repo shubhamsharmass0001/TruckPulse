@@ -32,6 +32,8 @@ from ml.compare import fit
 from ml.cache import features
 from ml.decision import compare, select, predict, stats
 from ml.app import CLASSES, FILE, infer, sign
+from ml.detector import ForestPolicy, fit_detectors, fit_temporal, compare_detectors
+from ml.recent import rates
 
 from maintenance_prediction import modeling as m
 from obdii_comparison.main import (
@@ -41,6 +43,10 @@ from obdii_comparison.main import (
 
 print("Building original chronological snapshots")
 key, tables = features(root)
+prior = json.loads(Path("docs/metrics-v2.json").read_text())
+archive = json.loads(Path("docs/upstream-benchmark.json").read_text())
+if prior["input_sha256"] != key[0] or archive["input_sha256"] != key[0]:
+    raise ValueError("Scania inputs differ from the reference runs")
 x, y = m.split_features_and_target(tables.pop("train"))
 v, vy = m.split_features_and_target(tables.pop("validation"))
 z, zy = m.split_features_and_target(tables.pop("test"))
@@ -75,19 +81,43 @@ for candidate in names:
         ],
     )
     del challenger
+timing = fit("random_forest", key, train, y, valid, vy)
+detectors = fit_detectors(key, x, y)
+temporal = fit_temporal(key, x, y, rates(root, "train", x, key))
+augmented = pd.concat([valid, rates(root, "validation", v, key)], axis=1)
+validation.extend(
+    compare_detectors(
+        ForestPolicy(timing, detectors, temporal, "trend_blend"), augmented, vy
+    )
+)
 winner = select(validation)
 name = winner["name"]
 decode = winner["decode"]
 threshold = winner["threshold"]
-if name == "catboost_two_stage" and decode == m.ESTIMATOR_PREDICT:
-    threshold = float(fit(name, key, train, y, valid, vy).fault_threshold_)
-print("Selected", winner)
-model = fit(name, key, train, y, valid, vy)
+print("Validation selection", winner)
+if name not in (
+    "share_forest",
+    "share_extra",
+    "share_blend",
+    "rate_boost",
+    "trend_blend",
+):
+    raise ValueError("No verified challenger, retaining existing deployment")
+model = ForestPolicy(timing, detectors, temporal, name)
 base = fit("reactive_baseline", key, train, y, valid, vy)
-test = z.drop(columns="vehicle_id")
+original = z.drop(columns="vehicle_id")
+test = pd.concat([original, rates(root, "test", z, key)], axis=1)
 pred = predict(model, test, decode, threshold)
-reactive = base.predict(test)
+previous = predict(timing, original, "validation_gate", 0.65)
+old = stats(zy, previous)
+if old != prior["metrics"]["random_forest"]:
+    raise ValueError("TP2 reference mismatch")
+reactive = base.predict(original)
 metrics = {name: stats(zy, pred), "Reactive diagnostic proxy": stats(zy, reactive)}
+
+
+if not all(metrics[name][k] < old[k] for k in ("false_alarms", "missed")):
+    raise ValueError("Locked model failed the two-error release check")
 
 
 def predictions(values):
@@ -103,24 +133,39 @@ details = ReactiveBaselineExplainer(
     base.normal_z,
 ).explain_predictions(z, predictions(reactive))
 comparison = build_comparison_prediction_table(
-    ai_model=name,
-    ai_prediction_tables={name: {"test": predictions(pred)}},
+    # The upstream adapter supports its own model families. Use the
+    # actual TP2 forest for it, then align TP3 separately by vehicle.
+    ai_model="random_forest",
+    ai_prediction_tables={"random_forest": {"test": predictions(previous)}},
     baseline_detail_frame=details,
     split="test",
 )
-assert comparison.ai_prediction.tolist() == pred.tolist()
-idx = [i for label in range(5) for i in np.flatnonzero(zy.to_numpy() == label)[:3]]
+comparison = comparison.merge(
+    predictions(pred)[["vehicle_id", "predicted_label"]],
+    on="vehicle_id",
+    validate="one_to_one",
+)
+assert comparison.ai_prediction.tolist() == previous.tolist()
+assert comparison.predicted_label.tolist() == pred.tolist()
+# Include caught and missed examples, without changing aggregate evaluation.
+idx = []
+for label in range(5):
+    pool = np.flatnonzero(zy.to_numpy() == label)
+    picks = [
+        group[0]
+        for group in (pool[pred[pool] != 0], pool[pred[pool] == 0])
+        if len(group)
+    ]
+    idx.extend(list(dict.fromkeys([*picks, *pool]))[:3])
 rows = test.iloc[idx]
-prior = json.loads(Path("docs/metrics-v1.json").read_text())
-if prior["input_sha256"] != key[0]:
-    raise ValueError("Scania input hashes differ from the reference run")
 report = dict(
-    prior=prior["metrics"]["Logistic regression"],
-    model="TP2 · Mirzzo bef9202 · "
+    prior=old,
+    benchmark=archive["models"],
+    model="TP3 · Mirzzo bef9202 · "
     + name
     + " · "
     + decode
-    + (f" ≥ {threshold:.2f}" if threshold is not None else ""),
+    + (f" ≥ {threshold:.3f}" if threshold is not None else ""),
     source="Scania Component X · v3 · official test split",
     classes=CLASSES,
     metrics=metrics,
@@ -142,6 +187,7 @@ bundle = dict(
     columns=list(test.columns),
     types=test.dtypes.astype(str).tolist(),
     reasons=comparison.rule_trigger_summary.iloc[idx].astype(str).tolist(),
+    previous=previous[idx].tolist(),
     offline=pred[idx].tolist(),
     baseline=reactive[idx].tolist(),
     actual=zy.iloc[idx].tolist(),
@@ -149,7 +195,7 @@ bundle = dict(
 for i in range(len(rows)):
     infer(bundle, i)
 buf = BytesIO()
-joblib.dump(bundle, buf)
+joblib.dump(bundle, buf, compress=2)
 blob = buf.getvalue()
 FILE.parent.mkdir(exist_ok=True)
 FILE.with_suffix(".tmp").write_bytes(sign(blob) + blob)
