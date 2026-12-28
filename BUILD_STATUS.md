@@ -77,3 +77,9 @@ Updated dispatcher fleet numbers to DT-101 through DT-112. Original Traccar and 
 Daimler Truck and DT release verification. Chromium checked all 12 DT fleet numbers, both markings in the component diagram, camera controls, GPS navigation and three viewport sizes. Updated the depot screenshots. Local Maven, Ruff, simulator, signed model and replay verification, frontend checks, production build, fleet smoke and isolated operations tests passed.
 
 GitHub Actions run 52310459931 exposed a replay issue when a recorded stop appeared alongside incident events. Stop buttons now mark their timestamps with the same time element as event buttons. Local Chromium verified seeking to three actual DT-102 stops and two incident events. Lint, all 12 frontend tests and production build passed. The dispatcher checks remain unchanged.
+
+Industrial depot update started. Using the supplied reference for warehouse proportions, detailed loading bays and camera movement. Retaining the DT fleet, simulated fault signals and the existing historical ML separation.
+
+Industrial depot complete. Three DT halls and 12 signed bays use removable exterior shells, detailed trucks, carton pallets, forklifts and a landscaped staging area. Added whole-site framing, interior view, automatic bay cutaway, animated camera changes and reduced-motion behavior. The historical prediction path is unchanged.
+
+Passed TypeScript, Prettier, production build, 12 unit tests, desktop/tablet/mobile Chromium depot controls, all seven motion phases, browser-isolated fault and recovery checks and 39 responsive/accessibility checks. Recorded the local demo at 1280 × 720 and 25 fps, verified the full video decode and refreshed the depot screenshots. The video shows illustrative yard movement with simulated telemetry.

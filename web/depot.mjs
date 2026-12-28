@@ -40,6 +40,9 @@ try {
       ),
     );
     if (width === 390) {
+      await click("View entire depot");
+      await p.getByRole("button", { name: "Show panels" }).waitFor();
+      await click("Reset camera");
       await p.locator(".compactActions select").waitFor();
       await click("Toggle fleet list");
       await click("Toggle fleet list");
@@ -66,7 +69,20 @@ try {
     await p.keyboard.press("Escape");
   };
   await pickTruck();
+  const exterior = await pixels();
+  await click("Show warehouse interior");
+  await p.waitForTimeout(300);
+  assert.ok(exterior !== (await pixels()), "Roof cutaway changes geometry");
+  await click("Show warehouse roofs");
+  await click("View entire depot");
+  await p.waitForTimeout(350);
+  await snap("campus");
+  assert.equal(await p.locator(".yardTag:not(.faultTag):visible").count(), 0);
+  assert.ok(await p.locator(".yardRight").isHidden());
+  await click("Reset camera");
+  await p.locator(".yardRight").waitFor();
   await click("Watch loading bay");
+  await p.getByRole("button", { name: "Show warehouse roofs" }).waitFor();
   await p.waitForTimeout(400);
   await snap("loading");
   const still = await pixels();

@@ -1,8 +1,10 @@
 import { Vector3, Matrix4 } from "three";
 import { model, paint, type Part, type Group } from "./depotModel";
-import { type Pose, type indicators } from "./yardMotion";
+import { halls, bayNumber } from "./industrialSite";
+import { bays, type Pose, type indicators } from "./yardMotion";
 import { truckBrand, type Vehicle } from "./domain";
 export type View = {
+  cutaway: boolean;
   yaw: number;
   zoom: number;
   targetX: number;
@@ -15,8 +17,8 @@ export type View = {
 export function renderer(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext("2d", { alpha: false })!;
   const parts = model();
-  const site = parts.filter((p) => p.group === "site");
-  const moving = parts.filter((p) => p.group !== "site");
+  const site = parts.filter((p) => p.group === "site" || p.group === "shell");
+  const moving = parts.filter((p) => p.group !== "site" && p.group !== "shell");
   let W = 0,
     H = 0,
     ratio = 1,
@@ -37,7 +39,7 @@ export function renderer(canvas: HTMLCanvasElement) {
   function setup(view: View, fast: boolean) {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
-    const key = [w, h, view.yaw, view.zoom, fast].join("/");
+    const key = [w, h, view.yaw, view.zoom, view.cutaway, fast].join("/");
     const reuse = key === cache;
     const previousX = transform.elements[12],
       previousY = transform.elements[13];
@@ -104,7 +106,10 @@ export function renderer(canvas: HTMLCanvasElement) {
         pixels.fill(0xfff4eee6, y * W + left, y * W + right);
         depth.fill(-Infinity, y * W + left, y * W + right);
       }
-      for (const p of site) draw(p, p.matrix, -1, p.hex);
+      for (const p of site) {
+        if (p.group === "shell" && view.cutaway) continue;
+        draw(p, p.matrix, -1, p.hex);
+      }
     }
     if (reuse && Math.abs(dx) < W && Math.abs(dy) < H) {
       const x0 = Math.max(0, dx),
@@ -197,7 +202,7 @@ export function renderer(canvas: HTMLCanvasElement) {
       normal
         .fromBufferAttribute(shape.attributes.normal, i)
         .transformDirection(matrix);
-      const shade = 0.78 + 0.29 * Math.max(0, normal.dot(light));
+      const shade = 0.76 + 0.29 * Math.max(0, normal.dot(light));
       const color =
         0xff000000 |
         Math.min(255, (rgb >> 16) * shade) |
@@ -248,6 +253,59 @@ export function renderer(canvas: HTMLCanvasElement) {
       );
     }
   }
+  // Project paint onto the roof and bay signs. Check depth before drawing
+  // so a hidden face never puts text on top of the truck in front of it.
+  function signage(yaw: number) {
+    const cs = Math.cos(yaw),
+      sn = Math.sin(yaw);
+    function surface(x: number, y: number, z: number) {
+      const p = new Vector3(x, y, z).applyMatrix4(transform);
+      const col = Math.round(p.x),
+        row = Math.round(p.y);
+      if (
+        col < 0 ||
+        col >= W ||
+        row < 0 ||
+        row >= H ||
+        depth[row * W + col] > p.z + 2
+      )
+        return null;
+      return p;
+    }
+    for (const [i, x] of halls.entries()) {
+      const p = surface(x, 7.06, -17);
+      if (!p) continue;
+      ctx.save();
+      const dir = cs >= 0 ? 1 : -1;
+      ctx.transform(
+        cs * scale * dir,
+        -sn * tilt * scale * dir,
+        sn * scale * dir,
+        cs * tilt * scale * dir,
+        p.x,
+        p.y,
+      );
+      ctx.fillStyle = i === 1 ? "#ffffff" : "#214fae";
+      ctx.textAlign = "center";
+      ctx.font = "900 4.25px Arial";
+      ctx.fillText(truckBrand.initials, 0, 0.65);
+      ctx.font = "bold 1.05px Arial";
+      ctx.fillText("BENGALURU  /  " + String.fromCharCode(65 + i), 0, 2.23);
+      ctx.restore();
+    }
+    if (cs < 0.35 || scale < 13) return;
+    for (const x of bays) {
+      const p = surface(x, 5.8, -8.21);
+      if (!p) continue;
+      ctx.save();
+      ctx.transform(cs * scale, -sn * tilt * scale, 0, up * scale, p.x, p.y);
+      ctx.fillStyle = "#fff";
+      ctx.textAlign = "center";
+      ctx.font = "bold .8px Arial";
+      ctx.fillText(bayNumber(x), 0, 0.29);
+      ctx.restore();
+    }
+  }
   function render(
     view: View,
     fast: boolean,
@@ -270,6 +328,7 @@ export function renderer(canvas: HTMLCanvasElement) {
       vehicle(p, i, cab, time);
     });
     ctx.putImageData(image, 0, 0);
+    if (!view.cutaway) signage(view.yaw);
     return poses.map(({ truck }, i) => {
       frame(frames.truck, truck);
       const onBody = (x: number, y: number, z: number) =>

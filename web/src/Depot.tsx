@@ -25,6 +25,8 @@ import {
   ClipboardList,
   MapPinned,
   Warehouse,
+  Layers,
+  Scan,
   PanelBottomOpen,
 } from "lucide-react";
 import {
@@ -37,6 +39,7 @@ import {
   steps,
 } from "./domain";
 import { bays, hold, indicators, offsets, pose } from "./yardMotion";
+import { bayNumber } from "./industrialSite";
 import { renderer } from "./renderYard";
 const scenarioOptions = scenarios.map((name) => (
   <option key={name} value={name}>
@@ -48,12 +51,13 @@ const scenarioOptions = scenarios.map((name) => (
   </option>
 ));
 const initial = {
-  yaw: Math.PI / 4,
-  zoom: 1,
-  x: 0,
+  yaw: 0.635,
+  cutaway: false,
+  zoom: 0.79,
+  x: -0.018,
   y: 0,
   targetX: 0,
-  targetZ: 0.6,
+  targetZ: -5.2,
 };
 export function Depot({
   timeline,
@@ -87,6 +91,13 @@ export function Depot({
     [tab, setTab] = useState(0),
     [sheet, setSheet] = useState(false);
   const view = useRef({ ...initial });
+  // Only restore panels that the site camera itself collapsed.
+  const restorePanels = useRef(false);
+  const [cutaway, setCutaway] = useState(false);
+  const transition = useRef<{ from: typeof initial; start: number } | null>(
+    null,
+  );
+  const drawn = useRef({ ...initial });
   const [playing, play] = useState(
     () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
@@ -112,31 +123,70 @@ export function Depot({
     current.active[0] ??
     current.tickets.find((t) => t.status !== "Closed") ??
     current.tickets[0];
-  function update(params: Partial<typeof initial>) {
+  function update(
+    params: Partial<typeof initial>,
+    mode: "manual" | "preset" | "overview" = "manual",
+  ) {
+    const glide = mode !== "manual" || params === initial;
+    transition.current =
+      glide && !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? { from: { ...drawn.current }, start: performance.now() }
+        : null;
+    if (params.cutaway !== undefined) setCutaway(params.cutaway);
     Object.assign(view.current, params);
     if (params === initial) setFollow("");
+    if (mode !== "overview" && glide && restorePanels.current) {
+      toggle(false);
+      restorePanels.current = false;
+    }
     dirty.current = true;
   }
   function zoom(factor: number) {
-    update({ zoom: Math.max(0.39, Math.min(2.9, view.current.zoom * factor)) });
+    const min = (canvas.current?.clientWidth ?? 0) < 740 ? 0.18 : 0.35;
+    update({ zoom: Math.max(min, Math.min(2.9, view.current.zoom * factor)) });
   }
   function center(i: number) {
     const id = fleet[i].id;
     choose(id);
     setFollow(id);
-    update({ zoom: 1.16, x: -0.03, y: 0, yaw: initial.yaw });
+    update(
+      { zoom: 1.24, x: -0.03, y: 0, yaw: Math.PI / 4, cutaway: false },
+      "preset",
+    );
   }
   function dockCamera() {
     setFollow("");
     choose(current.id);
-    update({
-      yaw: 2.22,
-      targetX: bays[index],
-      targetZ: -9.6,
-      zoom: 1.75,
-      x: -0.02,
-      y: 0.025,
-    });
+    update(
+      {
+        yaw: 2.22,
+        cutaway: true,
+        targetX: bays[index],
+        targetZ: -9.6,
+        zoom: 1.75,
+        x: -0.02,
+        y: 0.025,
+      },
+      "preset",
+    );
+  }
+  function siteCamera() {
+    setFollow("");
+    const narrow = (canvas.current?.clientWidth ?? 0) < 740;
+    const restore = restorePanels.current || !focus;
+    update(
+      {
+        ...initial,
+        zoom: narrow ? 0.18 : 0.37,
+        x: narrow ? -0.05 : -0.025,
+        yaw: 0.38,
+        targetZ: 2,
+        y: 0.035,
+      },
+      "overview",
+    );
+    restorePanels.current = restore;
+    toggle(true);
   }
   function changeScenario(scenario: string) {
     center(index);
@@ -179,9 +229,33 @@ export function Depot({
         viewNow.targetX = truck.x;
         viewNow.targetZ = truck.z;
       }
+      const move = transition.current;
+      const camera = drawn.current;
+      Object.assign(camera, viewNow);
+      if (move) {
+        const t = Math.max(0, Math.min(1, (now - move.start) / 630));
+        const mix = t * t * (3 - 2 * t);
+        for (const key of [
+          "targetX",
+          "targetZ",
+          "x",
+          "y",
+          "zoom",
+          "yaw",
+        ] as const) {
+          const delta = viewNow[key] - move.from[key];
+          const dist =
+            key === "yaw"
+              ? Math.atan2(Math.sin(delta), Math.cos(delta))
+              : delta;
+          camera[key] = move.from[key] + mix * dist;
+        }
+        if (t >= 1) transition.current = null;
+        else dirty.current = true;
+      }
       const points = scene.render(
-        viewNow,
-        !!drag,
+        camera,
+        !!drag || !!transition.current,
         state.fleet,
         poses,
         state.signals,
@@ -198,7 +272,12 @@ export function Depot({
         const tag = tags.current[i];
         if (!tag) return;
         tag.hidden =
-          !show || left < 0 || left > width || top < 0 || top > height;
+          !show ||
+          (camera.zoom < 0.55 && !state.signals[i].length) ||
+          left < 0 ||
+          left > width ||
+          top < 0 ||
+          top > height;
         if (!tag.hidden) {
           // Keep the full fault text clear of the camera rail even as
           // a truck passes near the edge of the usable viewport.
@@ -238,6 +317,10 @@ export function Depot({
       return scene.pick(e.clientX - r.left, e.clientY - r.top);
     };
     el.onpointerdown = (e) => {
+      if (transition.current) {
+        Object.assign(view.current, drawn.current);
+        transition.current = null;
+      }
       el.setPointerCapture(e.pointerId);
       drag = {
         x: e.clientX,
@@ -487,11 +570,20 @@ export function Depot({
               () => update({ yaw: view.current.yaw + Math.PI / 8 }),
             ],
             [Forklift, "Watch loading bay", dockCamera],
+            [
+              Layers,
+              cutaway ? "Show warehouse roofs" : "Show warehouse interior",
+              () => update({ cutaway: !cutaway }),
+            ],
+            [Scan, "View entire depot", siteCamera],
             [House, "Reset camera", () => update(initial)],
             [
               focus ? Minimize : Maximize,
               focus ? "Show panels" : "Hide panels",
-              () => toggle(!focus),
+              () => {
+                restorePanels.current = false;
+                toggle(!focus);
+              },
             ],
           ] as const
         ).map(([Icon, title, onClick]) => (
@@ -597,11 +689,12 @@ export function Depot({
         <div className="eventLine">
           <button
             className="watchBay"
+            aria-label="Bay camera"
             onClick={dockCamera}
             title="Watch this loading bay"
           >
             <Forklift />
-            Bay camera
+            Bay camera · {bayNumber(bays[index])}
           </button>
           <em>{phases[index]}</em>
         </div>

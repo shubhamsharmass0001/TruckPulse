@@ -6,11 +6,14 @@ import {
   Vector3,
   BufferGeometry,
 } from "three";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { halls, perimeter, warehouse } from "./industrialSite";
 import { bays, pad } from "./yardMotion";
 
 export const paint = ["#3165ef", "#f5a829", "#e25649", "#748bad"];
 export type Group =
   | "site"
+  | "shell"
   | "truck"
   | "door"
   | "lift"
@@ -27,15 +30,16 @@ export type Part = {
   group: Group;
 };
 const cube = new BoxGeometry(),
+  bevel = new RoundedBoxGeometry(1, 1, 1, 1, 0.075),
   wheel = new CylinderGeometry(0.5, 0.5, 1, 16),
-  crown = new IcosahedronGeometry(0.5, 1);
+  crown = new IcosahedronGeometry(0.5, 2);
 export function model() {
   const parts: Part[] = [];
   const blue = "#3464e7",
     navy = "#253955",
     white = "#fafcff",
     grey = "#c5d2e8",
-    yellow = "#ffc334",
+    yellow = "#ffbc32",
     black = "#213048";
   let group: Group = "site";
   const add = (
@@ -63,8 +67,11 @@ export function model() {
     d: number,
     c: string,
   ) => add(cube, x, y, z, w, h, d, c);
-  const shadow = (x: number, z: number, w: number, d: number) =>
-    box(x + 0.6, 0.026, z - 0.38, w, 0.012, d, "#ced9ea");
+  const shadow = (x: number, z: number, w: number, d: number) => {
+    box(x + 0.44, 0.021, z - 0.3, w + 0.34, 0.01, d + 0.28, "#d4def0");
+    box(x + 0.26, 0.031, z - 0.16, w, 0.01, d, "#bdcce5");
+    box(x, 0.041, z, w * 0.9, 0.01, d * 0.93, "#a8b9d4");
+  };
   const stripe = (x: number, z: number, w: number, d: number, c = yellow) =>
     box(x, 0.052, z, w, 0.018, d, c);
   function tire(x: number, y: number, z: number, size: number) {
@@ -93,8 +100,17 @@ export function model() {
       group = "reverse";
       box(x + side * 0.86, 0.83, z - 6.05, 0.35, 0.21, 0.17, white);
       group = "truck";
-      for (let i = 0; i < 3; i++)
-        box(wall, 1.58 + i * 0.36, -5.62 + z, 0.045, 0.34, 1.65 - i * 0.5, c);
+      box(wall, 1.48, z - 1.67, 0.055, 0.42, 8.86, c);
+      box(wall, 1.78, z - 1.67, 0.055, 0.075, 8.86, "#93b4ea");
+      for (const dz of [-5.9, 2.56])
+        box(wall, 2.77, z + dz, 0.045, 2.22, 0.09, grey);
+      for (const dz of [-5.8, -3.1, -0.4, 2.3])
+        box(wall + side * 0.035, 1.22, z + dz, 0.065, 0.09, 0.3, "#f7ad22");
+      box(x + side * 1.64, 0.87, z + 3.72, 0.22, 0.55, 1.45, navy);
+      box(x + side * 1.74, 0.93, z + 3.72, 0.08, 0.12, 1.4, grey);
+      box(x + side * 1.63, 2.56, z + 3.56, 0.055, 1.3, 0.47, navy);
+      for (const h of [2.14, 2.39, 2.64, 2.89])
+        box(x + side * 1.67, h, z + 3.56, 0.045, 0.065, 0.47, "#6583a0");
       for (const dz of [-4.9, -3.42, 2, 4.9])
         tire(x + side * 1.39, 0.63, z + dz, 1.26);
       group = "hubs";
@@ -103,9 +119,16 @@ export function model() {
       group = "truck";
       box(x + side * 1.44, 0.86, z - 0.7, 0.3, 0.66, 2.9, grey);
     }
-    box(x, 2.05, z + 4.55, 3.22, 2.85, 2.96, c);
-    box(x, 3.66, z + 4.33, 3.06, 0.49, 2.6, c);
-    box(x, 3.97, z + 3.96, 2.8, 0.19, 1.8, c);
+    add(bevel, x, 2.05, z + 4.55, 3.22, 2.85, 2.96, c);
+    add(bevel, x, 3.66, z + 4.33, 3.06, 0.49, 2.6, c);
+    add(bevel, x, 3.97, z + 3.96, 2.8, 0.19, 1.8, c);
+    box(x, 3.28, z + 6.04, 3.04, 0.12, 0.32, navy);
+    box(x, 2.65, z + 6.14, 0.05, 1.1, 0.07, navy);
+    box(x, 1.99, z + 6.07, 2.91, 0.13, 0.1, white);
+    box(x, 1.45, z + 6.18, 0.44, 0.38, 0.07, "#dee7ef");
+    box(x, 1.45, z + 6.23, 0.28, 0.23, 0.04, navy);
+    for (const dx of [-1.18, -0.88, 0.88, 1.18])
+      box(x + dx, 3.54, z + 5.64, 0.19, 0.09, 0.09, "#fff2be");
     box(x, 2.64, z + 6.05, 2.9, 1.12, 0.09, navy);
     box(x, 2.85, z + 6.11, 2.8, 0.16, 0.02, "#446288");
     box(x, 1.42, z + 6.06, 1.96, 0.95, 0.1, black);
@@ -125,7 +148,7 @@ export function model() {
   function tree(x: number, z: number) {
     shadow(x + 1, z, 2.4, 1.7);
     box(x, 1.5, z, 0.28, 3, 0.28, "#96795f");
-    add(crown, x, 3.42, z, 2.46, 3.22, 2.46, "#47ca8a");
+    add(crown, x, 3.42, z, 2.46, 3.52, 2.46, "#57bd88");
   }
   function rack(x: number, z: number) {
     shadow(x, z, 2.4, 8);
@@ -157,7 +180,14 @@ export function model() {
     add(crown, x, 2.3, z, 0.48, 0.51, 0.48, "#cd875d");
     add(wheel, x, 2.55, z, 0.64, 0.2, 0.64, yellow);
     box(x, 1.54, z + 0.65, 0.46, 0.4, 0.2, navy);
-    box(x, 0.72, z, 1.9, 0.99, 2.77, yellow);
+    add(bevel, x, 0.72, z, 1.9, 0.99, 2.77, yellow);
+    box(x, 0.92, z, 1.93, 0.32, 1.86, blue);
+    box(x, 1.74, z + 0.48, 0.6, 0.12, 0.22, black);
+    for (const side of [-1, 1]) {
+      box(x + side * 0.55, 1.24, z - 1.41, 0.33, 0.18, 0.04, "#ff6d42");
+      box(x + side * 0.58, 2.67, z + 1.14, 0.29, 0.19, 0.13, white);
+      box(x + side * 0.43, 1.76, z + 1.5, 0.09, 3.2, 0.16, "#9caab9");
+    }
     box(x, 1.52, z - 0.45, 1.2, 1, 0.42, navy);
     box(x, 2.79, z, 1.91, 0.18, 2.19, navy);
     for (const side of [-1, 1]) {
@@ -176,17 +206,21 @@ export function model() {
     for (const i of [-1, 0, 1])
       box(i * 0.86, 0.1, 0, 0.15, 0.2, 1.55, "#a66a35");
     box(0, 0.25, 0, 2, 0.1, 1.55, "#e6a454");
-    for (const side of [-1, 1]) {
-      box(side * 0.48, 0.91, 0, 0.93, 1.21, 1.46, color);
-      box(side * 0.48, 1.53, 0, 0.14, 0.025, 1.47, "#ffe3a8");
-      box(side * 0.95, 0.92, 0, 0.025, 0.38, 0.57, white);
-      box(0, 0.91, side * 0.5, 1.94, 1.25, 0.09, navy);
-    }
+    for (const side of [-1, 1])
+      for (const end of [-1, 1]) {
+        const x = side * 0.48,
+          z = end * 0.37;
+        box(x, 0.94, z, 0.92, 1.29, 0.71, color);
+        box(x, 1.596, z, 0.13, 0.022, 0.705, "#ffe1a9");
+        box(x, 0.95, z + end * 0.36, 0.13, 1.28, 0.025, "#ffdea0");
+        box(x + side * 0.465, 1.14, z, 0.024, 0.24, 0.36, white);
+      }
   }
-  box(0, -0.55, 0, 210, 1, 210, "#e6edf8");
-  box(0, -0.22, -11, 128, 0.45, 42, "#f7faff");
-  box(0, -0.22, 31, 128, 0.45, 24, "#f8fbff");
-  box(0, -0.1, 14.5, 200, 0.21, 8.5, "#b7cdf7");
+  perimeter(box);
+  box(0, -0.55, 0, 210, 1, 210, "#e0e9f9");
+  box(0, -0.22, -11, 128, 0.45, 42, "#e1e9f7");
+  box(0, -0.22, 31, 128, 0.45, 24, "#e9effa");
+  box(0, -0.1, 14.5, 200, 0.21, 8.5, "#afc4eb");
   for (const z of [10.54, 18.46]) stripe(0, z, 160, 0.11);
   for (let i = -72; i <= 72; i += 4) stripe(i, 14.5, 2, 0.15, white);
   for (let x = -60; x <= 60; x += 5) tree(x, 41);
@@ -205,20 +239,19 @@ export function model() {
         box(x + k, 1.7, z + 2.26, 0.09, 3.4, 0.09, "#42669a");
     }
   }
-  for (const center of [-40, 0, 40]) {
+  for (const center of halls) {
     box(center, 3.2, -28, 35, 6.4, 0.48, white);
     box(center, 6.45, -28, 35, 0.29, 0.53, blue);
-    for (const side of [-17, 17]) {
-      box(center + side, 3.2, -17.5, 0.45, 6.4, 21, white);
-      box(center + side, 6.47, -17.5, 0.51, 0.24, 21, blue);
-    }
+    group = "shell";
+    warehouse(box, center);
+    group = "site";
     for (const dx of [-14, -10, -6, -2, 2, 6, 10, 14]) rack(center + dx, -23);
     for (let i = -16; i <= 16; i += 8) {
       stripe(center + i, 1, 0.108, 14);
       stripe(center + i + 4, 31, 0.108, 14, grey);
     }
   }
-  for (const center of [-40, 0, 40]) {
+  for (const center of halls) {
     for (const divider of [-8, 0, 8]) {
       const x = center + divider + 4;
       box(x, 0.08, 24, 2.15, 0.12, 5.5, "#dde7f0");
@@ -237,13 +270,10 @@ export function model() {
       stripe(p.x, p.z - 1.24, 2.76, 0.12, blue);
     }
     for (const side of [-1, 1]) {
-      box(x + side * 3.35, 2.35, -7, 1.32, 4.7, 0.44, white);
-      box(x + side * 2.68, 2.32, -6.8, 0.28, 4.64, 0.56, blue);
-      box(x + side * 2.32, 0.49, -6, 0.24, 0.98, 0.26, yellow);
-      box(x + side * 2.32, 0.68, -6, 0.26, 0.24, 0.28, black);
+      box(x + side * 2.29, 0.52, -6.67, 0.29, 1.04, 0.32, navy);
+      box(x + side * 2.29, 0.85, -6.67, 0.3, 0.26, 0.33, yellow);
+      stripe(x + side * 2.25, 1, 0.07, 13, "#c1d1eb");
     }
-    box(x, 4.82, -6.92, 5.74, 0.5, 0.64, blue);
-    box(x, 4.6, -7, 8, 0.16, 0.32, "#c0cfe4");
   }
   // Moving geometry is shared by all lanes. The renderer supplies
   // the current transform, pick ID and cab color for each instance.
@@ -252,8 +282,8 @@ export function model() {
   group = "lift";
   lift(0, 0);
   group = "palletA";
-  pallet("#f5b361");
+  pallet("#dfaa6c");
   group = "palletB";
-  pallet("#45babc");
+  pallet("#efc385");
   return parts;
 }

@@ -972,3 +972,19 @@ header {
   top: auto;
   bottom: 14px;
 }
+
+/* Keep every depot camera reachable on short displays. */
+.yardCamera {
+  max-height: calc(100dvh - 184px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+@media (max-height: 560px) {
+  .yardCamera {
+    top: 134px;
+    max-height: calc(100dvh - 146px);
+  }
+  .yardCamera button {
+    padding: 5px;
+  }
+}

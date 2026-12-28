@@ -17,11 +17,12 @@ From the repository root run `scripts/up` and open [TruckPulse](http://127.0.0.1
 
 Start in **3D depot**. Select a truck in the **Fleet** list to follow its trip. Use **Bay camera** or the forklift icon to watch a pallet transfer. Each forklift unloads a pallet, exchanges it for another at the staging pads and loads the trailer. The truck then drives across the road and reverses back to its bay. Drag to pan, scroll to zoom and use the house icon to reset the view.
 
+- **View entire depot** frames the three DT halls and 12 numbered loading bays. It clears the panels and keeps fault labels visible. **Reset camera** returns to the original framing. **Show warehouse interior** removes the roofs and exterior walls so the racks, forklifts and staging pads are visible. The bay camera opens this view automatically. Reduced-motion mode skips camera transitions.
 - **Yard motion** pauses the illustrative animation and cycles between 1×, 2× and 0.5×. Sensor updates continue at their usual rate. Reduced-motion preferences start the scene paused.
 - **Simulate** sets the selected truck’s scenario. Try **Brief spike** to see steam and a live temperature label. A threshold crossing appears as unconfirmed until the diagnostic service verifies it. Confirmed critical faults hold the affected lane until recovery. Choose **Normal readings** to clear a sustained scenario.
 - **Fleet overview** opens the Traccar map. Yard routes and cargo transfers are illustrative. The GPS speed, health readings and tickets come from the simulator and its backend. Prediction Lab uses separate historical data.
 
-[Watch the depot tour](docs/screenshots/depot-tour.mp4) · [Bay camera](docs/screenshots/depot-loading.png) · [Live spike](docs/screenshots/depot-heat.png) · [Mobile depot](docs/screenshots/depot-390.png) · [GPS view](docs/screenshots/fleet-1440.png)
+[Watch the depot tour](docs/screenshots/depot-tour.mp4) · [Entire depot](docs/screenshots/depot-campus.png) · [Bay camera](docs/screenshots/depot-loading.png) · [Live spike](docs/screenshots/depot-heat.png) · [Mobile depot](docs/screenshots/depot-390.png) · [GPS view](docs/screenshots/fleet-1440.png)
 
 The [Daimler Truck trailer lettering and DT cab badge](docs/screenshots/dt-101.png) appear in the depot and component diagram. The dashboard and dispatcher API use DT-101 through DT-112. Traccar and PostgreSQL retain the original TP-prefixed keys so GPS history, tickets and workshop visits stay linked.
 
