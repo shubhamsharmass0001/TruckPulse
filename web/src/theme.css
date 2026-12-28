@@ -22,7 +22,7 @@
 body {
   --rail: 0px;
   --teal: #2f5be0;
-  --mute: #586b85;
+  --mute: #495e7b;
   --blue: #2f5be0;
   --light: #e7edff;
   --line: #1c2c4a1a;
@@ -133,6 +133,20 @@ aside button.active,
   background: var(--blue);
   color: white;
 }
+aside button.active:hover,
+button.primary:hover,
+.yardPlayback button:first-child:hover {
+  background: #234abc !important;
+  color: white;
+}
+button:focus-visible,
+[role="button"]:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 3px solid #163991;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px white;
+}
 aside button svg.lucide {
   width: 16px;
   height: 16px;
@@ -225,7 +239,7 @@ dialog::backdrop {
   letter-spacing: 1px;
   font-weight: 800;
   text-transform: uppercase;
-  color: #677d9c;
+  color: var(--mute);
 }
 .depot b {
   font-size: 14px;
@@ -271,7 +285,7 @@ dialog::backdrop {
   color: #546580;
   line-height: 1.1;
 }
-.yardStats button[aria-pressed="true"] {
+.yardStats button[aria-pressed="true"]:not(:focus-visible) {
   outline: 1px solid #7494ef;
 }
 .yardStats span,
@@ -509,7 +523,7 @@ dialog::backdrop {
   font-size: 10px;
   font-weight: 700;
   position: relative;
-  color: #657796;
+  color: var(--mute);
   white-space: nowrap;
 }
 .progressTrack i {

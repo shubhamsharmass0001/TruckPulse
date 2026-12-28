@@ -35,6 +35,16 @@ jobs:
       - name: Verify fleet, depot, Prediction Lab and Operations in Chromium
         working-directory: web
         run: npm test && node depot.mjs && node lab.mjs && node operations.mjs
+      - name: Check contrast, labels and responsive layouts
+        working-directory: web
+        run: node accessibility.mjs
+      # This suite exercises Reset demo. Run it last on the job's fresh Compose volumes.
+      - name: Exercise dispatcher controls and ticket lifecycle
+        working-directory: web
+        env:
+          DISPOSABLE: "1"
+          URL: http://127.0.0.1:5173
+        run: node controls.mjs
       - name: Diagnose service failures
         if: failure() && steps.stack.outcome != 'skipped'
         run: |
