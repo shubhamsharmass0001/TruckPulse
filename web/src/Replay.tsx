@@ -343,7 +343,8 @@ export function Replay({
                       seek(x.ts);
                     }}
                   >
-                    {clock(x.ts)} · Stopped {x.seconds} s
+                    <time>{clock(x.ts)}</time>
+                    <span>Stopped {x.seconds} s</span>
                   </button>
                 ))}
               {paths.slice(1).map((path, i) => (

@@ -75,3 +75,5 @@ Vehicle artwork update. The 3D trailers and component diagram now show Daimler T
 Updated dispatcher fleet numbers to DT-101 through DT-112. Original Traccar and database keys remain stable. All 16 pre-existing ticket links survived the API restart. Three backend tests, twelve frontend tests, isolated operations checks and smoke passed. Chromium confirmed 12 DT depot tags, 12 DT GPS pins, truck artwork, diagnostics and search.
 
 Daimler Truck and DT release verification. Chromium checked all 12 DT fleet numbers, both markings in the component diagram, camera controls, GPS navigation and three viewport sizes. Updated the depot screenshots. Local Maven, Ruff, simulator, signed model and replay verification, frontend checks, production build, fleet smoke and isolated operations tests passed.
+
+GitHub Actions run 52310459931 exposed a replay issue when a recorded stop appeared alongside incident events. Stop buttons now mark their timestamps with the same time element as event buttons. Local Chromium verified seeking to three actual DT-102 stops and two incident events. Lint, all 12 frontend tests and production build passed. The dispatcher checks remain unchanged.
