@@ -69,9 +69,13 @@ scripts/maven test
 scripts/integration
 ```
 
-Run `(cd web && node operations.mjs)` against a running fleet with a saved incident. For native verification, `scripts/check-operations` uses the built backend JAR, a temporary schema on the local PostgreSQL server and free port 18091. With the original dataset, signing key and fitted checkpoints, run `( . scripts/env && FIXTURE_ONLY=1 .local/venv/bin/python -m ml.verify_analysis )` to reproduce validation selection and test matrices without retraining.
+Run `(cd web && node operations.mjs && node accessibility.mjs)` against a seeded fleet with a saved, outstanding incident. The accessibility suite checks 13 views at three widths. Set `VERBOSE=1` for elements requiring visual review. For native verification, `scripts/check-operations` uses the built backend JAR, a temporary schema on the local PostgreSQL server and free port 18091. With the original dataset, signing key and fitted checkpoints, run `( . scripts/env && FIXTURE_ONLY=1 .local/venv/bin/python -m ml.verify_analysis )` to reproduce validation selection and test matrices without retraining.
 
 Use `(cd web && DISPOSABLE=1 node acceptance.mjs)` and `(cd web && DISPOSABLE=1 node rehearse.mjs)` only on **separate, fresh fixture stacks**. Each creates persistent TP-107 work orders. Set `URL` for an alternate test server.
+
+The full control walkthrough books a visit, creates tickets and **resets demo data**. GitHub Actions runs it last on a disposable Compose stack. To reproduce on a fresh isolated fixture stack, run `(cd web && DISPOSABLE=1 URL=http://127.0.0.1:15173 node controls.mjs)` using that stack's port. Keep your normal installation separate.
+
+See [upstream reproduction](docs/ML.md#reproduce-the-upstream-cli-benchmark) for the full Scania CLI run and signed feature comparison. GitHub Actions uses labelled fixtures to keep the licensed inputs and trained artifacts local.
 
 The motion check expects a running, healthy TP-101. It watches a full cycle and intercepts browser responses to test sustained fault displays without creating tickets. Run `(cd web && LIVE_SPIKE=1 node motion.mjs)` for an additional real simulator spike on a normal TP-101. It restores the normal scenario and checks that no ticket was created.
 
