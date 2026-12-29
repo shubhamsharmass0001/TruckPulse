@@ -4,6 +4,12 @@ An independent commercial fleet engineering portfolio for connected-vehicle moni
 
 ![TruckPulse 3D fleet depot](docs/screenshots/depot-1440.png)
 
+## Run in GitHub Codespaces
+
+[Open in Codespaces](https://codespaces.new/shubhamsharmass0001/TruckPulse?ref=main) · [Cloud setup and backup recovery](docs/CODESPACES.md)
+
+The trained demo requires read access to the private TP3 release. The dev container starts Compose and checks the historical predictions automatically. Open private port 5173 after startup. Public checkouts can run in fixture mode or train from the official data.
+
 ## Run locally
 
 From the repository root run `scripts/up` and open [TruckPulse](http://127.0.0.1:5173). No API keys. The launcher creates local credentials in .env. Keep that file private and retain it with the databases.

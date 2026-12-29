@@ -23,6 +23,12 @@ jobs:
       - run: mvn -B -f backend/pom.xml package
       - run: pip install -r ml/requirements.txt
       - run: ruff check --ignore E402 ml sim scripts/*.py && python -m unittest discover -s ml && python -m unittest sim.test_sim
+      - name: Verify Codespaces installer and encrypted restore
+        run: |
+          bash -n scripts/codespaces
+          python -m json.tool .devcontainer/devcontainer.json > /dev/null
+          pip install cryptography
+          python -m unittest scripts.test_cloud scripts.test_restore
       - name: Build and test dashboard
         working-directory: web
         run: npm ci && npm run lint && npm run unit && npm run build

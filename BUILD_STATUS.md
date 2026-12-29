@@ -83,3 +83,10 @@ Industrial depot update started. Using the supplied reference for warehouse prop
 Industrial depot complete. Three DT halls and 12 signed bays use removable exterior shells, detailed trucks, carton pallets, forklifts and a landscaped staging area. Added whole-site framing, interior view, automatic bay cutaway, animated camera changes and reduced-motion behavior. The historical prediction path is unchanged.
 
 Passed TypeScript, Prettier, production build, 12 unit tests, desktop/tablet/mobile Chromium depot controls, all seven motion phases, browser-isolated fault and recovery checks and 39 responsive/accessibility checks. Recorded the local demo at 1280 × 720 and 25 fps, verified the full video decode and refreshed the depot screenshots. The video shows illustrative yard movement with simulated telemetry.
+
+## Codespaces and local history recovery
+
+- Added a Docker-in-Docker dev container with a single forwarded gateway, a read-only private model dependency, digest verification and workspace-specific signing. The launcher checks fleet readiness and all historical predictions. It rejects fixture fallback in trained mode.
+- Added authenticated, ordered backup recovery to a new directory. Private data and keys stay outside source control. Documented the fresh simulated fleet and separate database restoration path.
+- Local checks passed for the new installer and recovery tests (5), Python lint, shell syntax and dev container JSON. Hosted startup requires the account's Codespaces authorization.
+- Downloaded the private release into an isolated temporary directory. SHA-256, fresh-key installation, cache verification and all 15 historical replay calls passed through the FastAPI test client.

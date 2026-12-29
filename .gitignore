@@ -8,3 +8,6 @@ __pycache__/
 artifacts/
 *.log
 .DS_Store
+output/resume/
+TruckPulse-recovery-*.key
+*.aes

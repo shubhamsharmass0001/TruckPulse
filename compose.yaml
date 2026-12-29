@@ -55,6 +55,8 @@ services:
       interval: 10s
   web:
     build: web
+    environment:
+      TRUCKPULSE_HOST: ${TRUCKPULSE_HOST:-localhost.invalid}
     ports: ["127.0.0.1:${PORT:-5173}:5173"]
     depends_on:
       api:
