@@ -97,3 +97,8 @@ Passed TypeScript, Prettier, production build, 12 unit tests, desktop/tablet/mob
 - Verified 15 historical responses against the trained model's stored predictions before exporting anonymized results. Model files, credentials and feature rows stay private.
 - Local checks passed for both Vite builds, TypeScript, formatting, 12 unit tests and the interview browser suite. The suite exercises a depot fault through ticket closure, incident replay, PDF, reporting, workshop booking, all 15 TP3 cases, reset and mobile layout.
 - [Publication and verification history](https://github.com/shubhamsharmass0001/TruckPulse/actions/workflows/pages.yml) records each deployment.
+
+## Dedicated server deployment
+
+- Added an isolated Compose project for a Linux VM with HTTPS, reviewer access, a dedicated Traccar PostgreSQL database and automatic telemetry retention. The GitHub Pages edition remains separate.
+- The public ARM workflow exercises the HTTPS path using a disposable fixture. A real deployment requires the signed TP3 artifact and verifies inference before enabling the gateway. Hosting still requires a reachable server and DNS.

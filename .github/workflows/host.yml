@@ -1,0 +1,36 @@
+name: Verify full-stack server
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'deploy/**'
+      - 'scripts/live'
+      - 'scripts/check-live'
+      - 'scripts/cloud_model.py'
+      - '.github/workflows/host.yml'
+permissions:
+  contents: read
+jobs:
+  server:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verify isolated TLS gateway, Traccar and database on ARM
+        run: |
+          scripts/live test-fixture localhost
+          scripts/check-live fixture
+      - name: Show service health on failure
+        if: failure()
+        run: |
+          if [ -s .env ]; then
+            while IFS='=' read -r key value; do echo "::add-mask::$value"; done < .env
+            export TRUCKPULSE_HOST=localhost
+            docker compose -p truckpulse-live -f compose.yaml -f deploy/compose.yaml ps -a
+            docker compose -p truckpulse-live -f compose.yaml -f deploy/compose.yaml logs --no-color --tail 12
+          fi
+      - name: Stop disposable stack
+        if: always()
+        run: if [ -e .env ]; then scripts/live stop; fi

@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# On a fresh, dedicated host. No GitHub credential is passed into Compose.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+umask 077
+export COMPOSE_PROJECT_NAME=truckpulse-live
+export COMPOSE_FILE=compose.yaml:deploy/compose.yaml
+export CONFIG=.local/docker.xml API_HOST=api BIND=0.0.0.0 PORT=5173
+action=${1:-start}
+if [[ $action = stop ]]; then
+  export TRUCKPULSE_HOST=localhost
+  docker compose down
+  exit
+fi
+export TRUCKPULSE_HOST=${2:-}
+if ! [[ "$TRUCKPULSE_HOST" =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$ || "$TRUCKPULSE_HOST" = localhost ]]; then
+  echo 'Usage: scripts/live start your.dashboard.hostname | scripts/live stop' >&2
+  exit 2
+fi
+if [[ -f .env && ! -f .local/live-host ]]; then
+  echo 'Use a fresh checkout dedicated to the hosted demo.' >&2
+  exit 2
+fi
+mkdir -p .local
+touch .local/live-host
+. scripts/env
+unset FIXTURE_ONLY
+case "$action" in
+  start) python3 scripts/cloud_model.py install ;;
+  install-stdin) python3 scripts/cloud_model.py install-stdin ;;
+  test-fixture)
+    [[ ${GITHUB_ACTIONS:-} = true && $TRUCKPULSE_HOST = localhost ]] || exit 2
+    export FIXTURE_ONLY=1 ;;
+  *) exit 2 ;;
+esac
+unset GH_TOKEN GITHUB_TOKEN
+# Keep dispatch data separate from Traccar's own tables.
+python3 - <<'PY'
+from pathlib import Path
+from os import environ
+p = Path(environ["CONFIG"])
+s = p.read_text().replace('org.h2.Driver','org.postgresql.Driver')
+s = s.replace('jdbc:h2:./data/database','jdbc:postgresql://db:5432/tracker')
+s = s.replace('>sa<','>tracker<').replace('>'+environ['DB_PASS']+'<','>'+environ['TRACK_PASS']+'<')
+p.write_text(s)
+PY
+if [[ ! -s .local/reviewer.pass ]]; then openssl rand -hex 16 > .local/reviewer.pass; fi
+hash=$(docker run --rm -i caddy:2-alpine caddy hash-password < .local/reviewer.pass)
+[[ "$hash" = '$2'* ]]
+printf 'basic_auth {\n  interviewer %s\n}\n' "$hash" > .local/reviewer.caddy
+# Do not expose a fixture or a partially started tracker on first deployment.
+docker compose up -d --build db api tracker sim ml web retention
+scripts/smoke
+if [[ "$action" != test-fixture ]]; then
+  python3 scripts/cloud_model.py verify
+fi
+docker compose up -d --no-deps --force-recreate edge
+printf 'Dashboard https://%s/ · user interviewer · password file .local/reviewer.pass\n' "$TRUCKPULSE_HOST"

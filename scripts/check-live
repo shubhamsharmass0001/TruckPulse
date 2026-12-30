@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# This test only operates on a new disposable localhost deployment.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export COMPOSE_PROJECT_NAME=truckpulse-live
+export COMPOSE_FILE=compose.yaml:deploy/compose.yaml
+export TRUCKPULSE_HOST=localhost
+[[ -s .local/reviewer.pass && ${GITHUB_ACTIONS:-} = true ]]
+base=https://localhost
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+chmod 700 "$tmp"
+printf 'user = "interviewer:%s"\n' "$(cat .local/reviewer.pass)" > "$tmp/auth"
+# Obtain the local issuer through the trusted Docker socket.
+for i in {1..40}; do
+  if docker compose cp edge:/data/caddy/pki/authorities/local/root.crt "$tmp/root.crt" 2>/dev/null; then break; fi
+  sleep 1
+done
+request() { curl --cacert "$tmp/root.crt" --silent --show-error --max-time 10 "$@"; }
+auth() { request --config "$tmp/auth" "$@"; }
+test "$(request -o /dev/null -w '%{http_code}' "$base/")" = 401
+auth --fail "$base/" | grep -q 'TruckPulse'
+for endpoint in api/config internal/gps lab/docs .env artifacts/replay.bin; do
+  test "$(auth -o /dev/null -w '%{http_code}' "$base/$endpoint")" = 404
+done
+test "$(auth -o /dev/null -w '%{http_code}' -H 'Origin: https://other.invalid' -X POST "$base/api/reset")" = 403
+code=$(auth --max-time 3 -o /dev/null -w '%{http_code}' --http1.1 -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H "Origin: $base" -H 'Sec-WebSocket-Version: 13' -H "Sec-WebSocket-Key: $(openssl rand -base64 16)" "$base/stream" 2>/dev/null || true)
+test "$code" = 101
+echo 'PASS authenticated TLS, route restrictions and WebSocket upgrade'
+auth -f "$base/api/state" > "$tmp/state"
+python3 - "$tmp/state" <<'PY'
+import sys, json
+s=json.load(open(sys.argv[1]))
+assert len(s['fleet'])==12
+assert any(t['gps'] and t['history'] and t.get('paired') for t in s['fleet'])
+PY
+docker compose exec -T db psql -U pulse -d tracker -Atc 'select count(*) from tc_devices' | grep -qx 12
+docker compose exec -T db psql -U pulse -d pulse -v ON_ERROR_STOP=1 < deploy/retention.sql
+auth -f -H "Origin: $base" -X POST "$base/api/control/DT-101/Overheating"
+for i in {1..20}; do
+  if auth -f "$base/api/state" | python3 -c 'import json,sys; sys.exit(not any(t["id"]=="DT-101" and t["active"] and t["fault"]=="Overheating" for t in json.load(sys.stdin)["tickets"]))'; then
+    auth -f -H "Origin: $base" -X POST "$base/api/control/DT-101/Normal"
+    echo 'PASS paired Traccar fixes, PostgreSQL storage and simulated fault'
+    break
+  fi
+  [[ "$i" -lt 20 ]]
+  sleep 1
+done
+auth -f "$base/lab/metadata" > "$tmp/metadata"
+if [[ ${1:-} = fixture ]]; then
+  grep -q 'Fixture only' "$tmp/metadata"
+  echo 'PASS explicit CI fixture mode'
+else
+  grep -q 'Historical · trained' "$tmp/metadata"
+  python3 - "$tmp/metadata" <<'PY' > "$tmp/cases"
+import json,sys
+rows=json.load(open(sys.argv[1]))['replay']
+assert len(rows)==15
+for row in rows: print(json.dumps({"id":row["id"]}))
+PY
+  while IFS= read -r payload; do
+    auth -f -H "Origin: $base" -H 'Content-Type: application/json' -d "$payload" "$base/lab/predict" | grep -q '"prediction"'
+  done < "$tmp/cases"
+  echo 'PASS trained TP3 over HTTPS'
+fi

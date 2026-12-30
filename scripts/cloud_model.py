@@ -84,7 +84,9 @@ def verify():
 if __name__ == "__main__":
     if sys.argv[1:] == ["install"]:
         install(DEST, os.environ["TOKEN"].encode())
+    elif sys.argv[1:] == ["install-stdin"]:
+        install(DEST, os.environ["TOKEN"].encode(), sys.stdin.buffer.read)
     elif sys.argv[1:] == ["verify"]:
         verify()
     else:
-        raise SystemExit("Use install or verify")
+        raise SystemExit("Use install, install-stdin or verify")

@@ -1,0 +1,63 @@
+# Overlay for a dedicated disposable demo fleet. Keep the original gateway
+# on loopback for operator checks, only Caddy publishes external ports.
+x-hosted: &hosted
+  restart: unless-stopped
+  logging:
+    driver: local
+    options: { max-size: "10m", max-file: "3" }
+
+services:
+  db:
+    <<: *hosted
+    environment:
+      TRACK_PASS: ${TRACK_PASS:?}
+    volumes:
+      - ./deploy/init.sql:/docker-entrypoint-initdb.d/01-tracker.sql:ro
+  api:
+    <<: *hosted
+  tracker:
+    <<: *hosted
+    depends_on:
+      db:
+        condition: service_healthy
+    tmpfs:
+      - /opt/traccar/logs:size=128m
+  sim:
+    <<: *hosted
+  ml:
+    <<: *hosted
+    environment:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      LOKY_MAX_CPU_COUNT: "2"
+  web:
+    <<: *hosted
+  retention:
+    <<: *hosted
+    image: postgres:16.8-alpine
+    environment:
+      PGHOST: db
+      PGUSER: pulse
+      PGPASSWORD: ${DB_PASS:?}
+    depends_on:
+      api:
+        condition: service_healthy
+    volumes:
+      - ./deploy/retention.sql:/retention.sql:ro
+    command: ["sh", "-ec", "while true; do psql -X -v ON_ERROR_STOP=1 -d pulse -f /retention.sql; sleep 900; done"]
+  edge:
+    <<: *hosted
+    image: caddy:2-alpine
+    environment:
+      TRUCKPULSE_HOST: ${TRUCKPULSE_HOST:?}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./.local/reviewer.caddy:/etc/caddy/reviewer.caddy:ro
+      - certificates:/data
+    depends_on:
+      web:
+        condition: service_started
+volumes:
+  certificates:
