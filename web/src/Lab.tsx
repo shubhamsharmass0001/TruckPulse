@@ -1,3 +1,4 @@
+import { interview, request } from "./domain";
 import { useState, useEffect } from "react";
 import { Database } from "lucide-react";
 import { cost } from "./operations";
@@ -363,7 +364,7 @@ export function Lab() {
     fail(false);
     show(undefined);
     pick(0);
-    fetch("/lab/metadata")
+    request("/lab/metadata")
       .then((r) => r.json())
       .then(set)
       .catch(() => fail(true));
@@ -386,6 +387,20 @@ export function Lab() {
         <span className={"badge tone" + (data.model ? 0 : 1)}>{data.mode}</span>
       </h2>
       <p>{data.source} · Separate from live telemetry</p>
+      {interview && (
+        <p>
+          Recorded TP3 model scores · Decision recalculated in this browser.
+          Derived from{" "}
+          <a
+            href="https://doi.org/10.5878/bnh5-ka77"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Scania Component X
+          </a>{" "}
+          (CC BY 4.0).
+        </p>
+      )}
       <Comparison data={data} />
       <article>
         <h3>Time to failure · dataset steps</h3>
@@ -418,7 +433,7 @@ export function Lab() {
             onClick={async () => {
               busy(true);
               try {
-                const r = await fetch("/lab/predict", {
+                const r = await request("/lab/predict", {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
                   body: JSON.stringify({ id: data.replay[index].id }),
@@ -432,7 +447,9 @@ export function Lab() {
               }
             }}
           >
-            Run historical inference
+            {interview
+              ? "Replay historical prediction"
+              : "Run historical inference"}
           </button>
         ) : (
           <p>

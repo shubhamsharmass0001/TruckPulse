@@ -1,3 +1,4 @@
+import { interview } from "./domain";
 import { useEffect, useRef, useState } from "react";
 import {
   Pause,
@@ -507,8 +508,16 @@ export function Depot({
       <div className="yardLeft">
         <section>
           <b>Fleet overview</b>
-          <p>Simulated telemetry · Traccar</p>
-          <small>Yard motion is illustrative.</small>
+          <p>
+            {interview
+              ? "Simulated fleet · Browser demo"
+              : "Simulated telemetry · Traccar"}
+          </p>
+          <small>
+            {interview
+              ? "Reload to reset your session."
+              : "Yard motion is illustrative."}
+          </small>
           <button onClick={map}>
             <MapPinned />
             View GPS map

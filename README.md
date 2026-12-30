@@ -1,8 +1,22 @@
 # TruckPulse
 
-An independent commercial fleet engineering portfolio for connected-vehicle monitoring, diagnostic validation and maintenance triage. No OEM affiliation or safety certification. The 12 Bengaluru vehicles and their signals are fictional. GPS transport uses a real Traccar server. Historical Scania analysis runs separately.
+**[Open the live interview demo](https://shubhamsharmass0001.github.io/TruckPulse/)** · No sign-in required.
+
+An independent commercial fleet engineering portfolio for connected-vehicle monitoring, diagnostic validation and maintenance triage. No OEM affiliation or safety certification. The 12 Bengaluru vehicles and their signals are fictional. The full Docker stack uses a real Traccar server for GPS transport. Historical Scania analysis runs separately.
 
 ![TruckPulse 3D fleet depot](docs/screenshots/depot-1440.png)
+
+## Try the public demo
+
+1. Open **3D depot**, select **Fleet** and choose **DT-101**. Set **Simulate** to **Oil pressure**. Three consecutive low readings confirm a fault in about six seconds.
+2. Choose **Inspect truck** to acknowledge the ticket and clear the fault. Five healthy readings confirm recovery. Use **Maintenance** to replay an incident or plan a workshop visit.
+3. In **Prediction Lab**, switch between validation and test results. Replay **Case 13** for a correctly detected failure or **Case 01** for a false alarm.
+
+GitHub Pages serves a browser-only edition. Each tab simulates engine and GPS samples every two seconds, starting with 18 minutes of generated history. Samples are kept for up to one hour. Reload to reset all changes. This edition uses no server database, live Traccar connection or private inference endpoint.
+
+The Lab displays historical Scania results separately. The private TP3 export ran the trained service on 15 held-out examples and checked every decision against its offline prediction. Only the anonymized results and component scores are included here. The browser recomputes the weighted score and applies the validated 0.346 cutoff to the saved timing window. It checks the result against the original response. Aggregate metrics come from [the full evaluation](docs/metrics.json), not from the 15 examples. See [data attribution](THIRD_PARTY_NOTICES.md).
+
+The [Pages workflow](.github/workflows/pages.yml) tests the production bundle under the repository subpath before publishing only `web/dist`. To preview from `web/`, run `npm ci`, `npm run build:interview`, then `npx vite preview --base=/TruckPulse/ --host 127.0.0.1`. Run `URL=http://127.0.0.1:4173/TruckPulse/ node interview.mjs` with Playwright Chromium installed. The default Docker and Codespaces builds continue to use the server APIs.
 
 ## Run in GitHub Codespaces
 

@@ -1,3 +1,4 @@
+import { interview, request } from "./domain";
 import { useEffect, useState, useMemo } from "react";
 import { Pause, Play, RefreshCw, FileDown } from "lucide-react";
 import { Fleet, Vehicle, Ticket, clock } from "./domain";
@@ -43,7 +44,7 @@ export function Replay({
     fail(false);
     if (!Number.isFinite(from)) return;
     const controller = new AbortController();
-    fetch("/api/timeline/" + v.id + "?from=" + from + "&to=" + to, {
+    request("/api/timeline/" + v.id + "?from=" + from + "&to=" + to, {
       signal: controller.signal,
     })
       .then((r) => {
@@ -276,7 +277,10 @@ export function Replay({
                 ) : (
                   <p>No valid positions in this interval.</p>
                 )}
-                <small>Traccar · projected trail · north ↑</small>
+                <small>
+                  {interview ? "Simulated GPS" : "Traccar"} · projected trail ·
+                  north ↑
+                </small>
               </div>
               <p>
                 {fix

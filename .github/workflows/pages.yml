@@ -1,0 +1,56 @@
+name: Publish interview demo
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: truckpulse-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22.15.0
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci && npm run lint && npm run unit && npm run build:interview
+      - run: npx playwright install --with-deps chromium
+      - name: Verify isolated browser demo under the Pages project path
+        run: |
+          mkdir -p ../preview/TruckPulse
+          cp -R dist/. ../preview/TruckPulse/
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory ../preview &
+          server=$!
+          trap 'kill "$server"' EXIT
+          export URL=http://127.0.0.1:4173/TruckPulse/
+          curl --retry 5 --retry-connrefused --fail --silent "$URL" >/dev/null
+          node interview.mjs
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: web/dist
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment

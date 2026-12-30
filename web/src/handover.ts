@@ -1,3 +1,4 @@
+import { interview, request } from "./domain";
 import type { Ticket, Vehicle, Fleet } from "./domain";
 import { download, ist, nextAction, type Timeline } from "./operations";
 
@@ -13,7 +14,7 @@ export async function workshopPDF(
 ) {
   const anchor = alert?.ts ?? t.started;
   const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
-  const result = await fetch(
+  const result = await request(
     "/api/timeline/" +
       v.id +
       "?from=" +
@@ -143,7 +144,11 @@ export async function workshopPDF(
       row(ist(a.ts), a.action + " · " + a.actor, 265 - i * 23),
     );
   label(
-    "Generated " + ist(s.now) + " IST   /   Simulated engine and Traccar GPS",
+    "Generated " +
+      ist(s.now) +
+      (interview
+        ? " IST   /   Browser simulation of engine and GPS"
+        : " IST   /   Simulated engine and Traccar GPS"),
     38,
     103,
     10,

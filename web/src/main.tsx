@@ -1,3 +1,4 @@
+import { interview, request } from "./domain";
 import { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -369,13 +370,13 @@ function App() {
       if (busy) return;
       busy = true;
       try {
-        const r = await fetch("/api/state", {
+        const r = await request("/api/state", {
           signal: AbortSignal.timeout(4500),
         });
         if (!r.ok) throw Error();
         set(await r.json());
         ok = true;
-        live(ws.readyState === 1);
+        live(interview || ws.readyState === 1);
       } catch {
         ok = false;
         live(false);
@@ -393,9 +394,10 @@ function App() {
         setTimeout(connect, 2000);
       };
     }
-    connect();
+    if (!interview) connect();
+    else window.addEventListener("truckpulse:update", load);
     load();
-    setInterval(load, 4000);
+    const interval = setInterval(load, interview ? 1000 : 4000);
     window.onunhandledrejection = (e) => {
       fail(e.reason.message);
       setTimeout(() => fail(""), 5000);
@@ -403,7 +405,11 @@ function App() {
     const timeout = setTimeout(() => {
       if (!ok) fail("Waiting for fleet service…");
     }, 5000);
-    return () => clearTimeout(timeout);
+    return () => {
+      clearTimeout(timeout);
+      clearInterval(interval);
+      window.removeEventListener("truckpulse:update", load);
+    };
   }, []);
   function select(tool: Tool, num?: number) {
     setTool(tool);
@@ -529,7 +535,9 @@ function App() {
                 ? "Reconnecting"
                 : s.now - latest >= 10
                   ? "Feed stale"
-                  : "Connected"}
+                  : interview
+                    ? "Live demo"
+                    : "Connected"}
             </span>
             <small>Last sync {clock(latest)} IST</small>
           </div>
@@ -558,7 +566,9 @@ function App() {
                 <Radio />
                 Simulated telemetry
               </span>
-              <small>via Traccar</small>
+              <small>
+                {interview ? "Browser demo · Resets on reload" : "via Traccar"}
+              </small>
             </div>
           )}
           {page === 5 && (

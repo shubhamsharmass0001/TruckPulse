@@ -90,3 +90,10 @@ Passed TypeScript, Prettier, production build, 12 unit tests, desktop/tablet/mob
 - Added authenticated, ordered backup recovery to a new directory. Private data and keys stay outside source control. Documented the fresh simulated fleet and separate database restoration path.
 - Local checks passed for the new installer and recovery tests (5), Python lint, shell syntax and dev container JSON. Hosted startup requires the account's Codespaces authorization.
 - Downloaded the private release into an isolated temporary directory. SHA-256, fresh-key installation, cache verification and all 15 historical replay calls passed through the FastAPI test client.
+
+## Public interview edition
+
+- Added a separate GitHub Pages build using the existing React dashboard, a per-tab fleet simulator, and a historical TP3 replay. Docker and Codespaces keep the original service transport.
+- Verified 15 historical responses against the trained model's stored predictions before exporting anonymized results. Model files, credentials and feature rows stay private.
+- Local checks passed for both Vite builds, TypeScript, formatting, 12 unit tests and the interview browser suite. The suite exercises a depot fault through ticket closure, incident replay, PDF, reporting, workshop booking, all 15 TP3 cases, reset and mobile layout.
+- [Publication and verification history](https://github.com/shubhamsharmass0001/TruckPulse/actions/workflows/pages.yml) records each deployment.

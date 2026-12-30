@@ -111,7 +111,7 @@ export const clock = (ts?: number) =>
       })
     : "—";
 export async function send(path: string, body?: object) {
-  const r = await fetch(path, {
+  const r = await request(path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body || {}),
@@ -129,3 +129,14 @@ export const scenarios = [
   "GPS loss",
   "Frozen coolant",
 ];
+
+export const interview = import.meta.env?.MODE === "interview";
+export async function request(
+  path: string,
+  options?: RequestInit,
+): Promise<Response> {
+  if (!interview) return fetch(path, options);
+  const { respond } = await import("./demo/fleet");
+  options?.signal?.throwIfAborted();
+  return respond(path, options);
+}

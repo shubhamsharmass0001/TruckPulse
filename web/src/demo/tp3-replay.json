@@ -1,0 +1,246 @@
+{
+  "model": "TP3 \u00b7 Mirzzo bef9202 \u00b7 trend_blend \u00b7 validation_gate \u2265 0.346",
+  "classes": [">48", "(24, 48]", "(12, 24]", "(6, 12]", "[0, 6]"],
+  "cases": [
+    {
+      "step": 384.20001220703125,
+      "prediction": 4,
+      "baseline": 4,
+      "actual": 0,
+      "fault_score": 0.40506447682865354,
+      "costs": [166.248, 124.641, 84.957, 46.468, 7.533],
+      "proxy_evidence": "pending=32, confirmed=25, severe=24",
+      "previous": 0,
+      "detector_scores": {
+        "share_forest": 0.37367113207579306,
+        "share_extra": 0.3172125674296081,
+        "rate_boost": 0.4646871039046064
+      },
+      "timing_class": 4
+    },
+    {
+      "step": 224.0,
+      "prediction": 0,
+      "baseline": 4,
+      "actual": 0,
+      "fault_score": 0.2476888548312235,
+      "costs": [93.839, 70.071, 44.986, 25.361, 8.774],
+      "proxy_evidence": "pending=11, confirmed=7, severe=3",
+      "previous": 0,
+      "detector_scores": {
+        "share_forest": 0.2933842721919487,
+        "share_extra": 0.28468981935079307,
+        "rate_boost": 0.20634066389107594
+      },
+      "timing_class": 4
+    },
+    {
+      "step": 90.19999694824219,
+      "prediction": 0,
+      "baseline": 4,
+      "actual": 0,
+      "fault_score": 0.21723304121356324,
+      "costs": [72.708, 49.989, 29.836, 17.802, 9.196],
+      "proxy_evidence": "pending=0, confirmed=0, severe=0",
+      "previous": 0,
+      "detector_scores": {
+        "share_forest": 0.19265822849429923,
+        "share_extra": 0.19090232762984324,
+        "rate_boost": 0.24268580436505524
+      },
+      "timing_class": 1
+    },
+    {
+      "step": 94.5999984741211,
+      "prediction": 4,
+      "baseline": 4,
+      "actual": 1,
+      "fault_score": 0.36008132263595016,
+      "costs": [127.987, 87.494, 52.792, 28.72, 8.432],
+      "proxy_evidence": "pending=1, confirmed=0, severe=0",
+      "previous": 4,
+      "detector_scores": {
+        "share_forest": 0.30038889816510833,
+        "share_extra": 0.27898732101789536,
+        "rate_boost": 0.43047453568039845
+      },
+      "timing_class": 4
+    },
+    {
+      "step": 151.60000610351562,
+      "prediction": 0,
+      "baseline": 4,
+      "actual": 1,
+      "fault_score": 0.15715654949055513,
+      "costs": [53.111, 39.245, 23.81, 14.746, 9.431],
+      "proxy_evidence": "pending=0, confirmed=0, severe=0",
+      "previous": 0,
+      "detector_scores": {
+        "share_forest": 0.15873489895035064,
+        "share_extra": 0.12337650832497207,
+        "rate_boost": 0.17325739534344892
+      },
+      "timing_class": 2
+    },
+    {
+      "step": 243.1999969482422,
+      "prediction": 0,
+      "baseline": 4,
+      "actual": 1,
+      "fault_score": 0.16931403158860303,
+      "costs": [62.657, 47.759, 32.738, 18.906, 9.215],
+      "proxy_evidence": "pending=13, confirmed=2, severe=1",
+      "previous": 0,
+      "detector_scores": {
+        "share_forest": 0.13223116924319167,
+        "share_extra": 0.18009843208745016,
+        "rate_boost": 0.18246326251188508
+      },
+      "timing_class": 4
+    },
+    {
+      "step": 154.60000610351562,
+      "prediction": 0,
+      "baseline": 4,
+      "actual": 2,
+      "fault_score": 0.103507756135224,
+      "costs": [34.304, 27.14, 17.963, 12.741, 9.634],
+      "proxy_evidence": "pending=0, confirmed=0, severe=0",
+      "previous": 0,
+      "detector_scores": {
+        "share_forest": 0.09144408442247992,
+        "share_extra": 0.11007885115683846,
+        "rate_boost": 0.1062540444807888
+      },
+      "timing_class": 1
+    },
+    {
+      "step": 192.60000610351562,
+      "prediction": 0,
+      "baseline": 4,
+      "actual": 2,
+      "fault_score": 0.0717298334552876,
+      "costs": [26.104, 24.111, 17.117, 13.028, 9.678],
+      "proxy_evidence": "pending=0, confirmed=0, severe=0",
+      "previous": 0,
+      "detector_scores": {
+        "share_forest": 0.036556531606024505,
+        "share_extra": 0.08321991181011593,
+        "rate_boost": 0.08357144520250498
+      },
+      "timing_class": 4
+    },
+    {
+      "step": 190.8000030517578,
+      "prediction": 0,
+      "baseline": 4,
+      "actual": 2,
+      "fault_score": 0.0767368903502994,
+      "costs": [28.837, 26.097, 19.501, 13.901, 9.627],
+      "proxy_evidence": "pending=6, confirmed=1, severe=1",
+      "previous": 0,
+      "detector_scores": {
+        "share_forest": 0.05015317101768193,
+        "share_extra": 0.08434927083437146,
+        "rate_boost": 0.08622255977457219
+      },
+      "timing_class": 4
+    },
+    {
+      "step": 143.60000610351562,
+      "prediction": 4,
+      "baseline": 4,
+      "actual": 3,
+      "fault_score": 0.4491185671730793,
+      "costs": [162.78, 111.585, 67.792, 33.871, 8.0],
+      "proxy_evidence": "pending=0, confirmed=0, severe=0",
+      "previous": 0,
+      "detector_scores": {
+        "share_forest": 0.07756045362497231,
+        "share_extra": 0.09229602441033716,
+        "rate_boost": 0.8133088953285039
+      },
+      "timing_class": 4
+    },
+    {
+      "step": 265.20001220703125,
+      "prediction": 0,
+      "baseline": 4,
+      "actual": 3,
+      "fault_score": 0.09290928074722515,
+      "costs": [33.993, 28.997, 20.674, 14.629, 9.568],
+      "proxy_evidence": "pending=4, confirmed=0, severe=0",
+      "previous": 0,
+      "detector_scores": {
+        "share_forest": 0.06907475462447038,
+        "share_extra": 0.09341997552717363,
+        "rate_boost": 0.10457119641862832
+      },
+      "timing_class": 4
+    },
+    {
+      "step": 266.20001220703125,
+      "prediction": 0,
+      "baseline": 4,
+      "actual": 3,
+      "fault_score": 0.130469607703664,
+      "costs": [46.079, 36.2, 23.352, 15.367, 9.458],
+      "proxy_evidence": "pending=9, confirmed=2, severe=0",
+      "previous": 0,
+      "detector_scores": {
+        "share_forest": 0.07472188787118118,
+        "share_extra": 0.09781064515499414,
+        "rate_boost": 0.17467294889424026
+      },
+      "timing_class": 2
+    },
+    {
+      "step": 268.0,
+      "prediction": 4,
+      "baseline": 4,
+      "actual": 4,
+      "fault_score": 0.4009053553962647,
+      "costs": [151.223, 107.908, 67.744, 35.197, 8.03],
+      "proxy_evidence": "pending=4, confirmed=4, severe=3",
+      "previous": 0,
+      "detector_scores": {
+        "share_forest": 0.09994591491608604,
+        "share_extra": 0.1332668155571389,
+        "rate_boost": 0.6852043455559168
+      },
+      "timing_class": 4
+    },
+    {
+      "step": 388.79998779296875,
+      "prediction": 0,
+      "baseline": 4,
+      "actual": 4,
+      "fault_score": 0.16730340659362175,
+      "costs": [62.813, 49.53, 32.037, 17.568, 9.251],
+      "proxy_evidence": "pending=13, confirmed=6, severe=3",
+      "previous": 0,
+      "detector_scores": {
+        "share_forest": 0.2223304094611206,
+        "share_extra": 0.13723711514032946,
+        "rate_boost": 0.15482305088651852
+      },
+      "timing_class": 3
+    },
+    {
+      "step": 145.60000610351562,
+      "prediction": 0,
+      "baseline": 4,
+      "actual": 4,
+      "fault_score": 0.09508120722467084,
+      "costs": [31.505, 25.861, 16.594, 12.017, 9.677],
+      "proxy_evidence": "pending=0, confirmed=0, severe=0",
+      "previous": 0,
+      "detector_scores": {
+        "share_forest": 0.07724191368327715,
+        "share_extra": 0.11544055125761944,
+        "rate_boost": 0.09382118197889339
+      },
+      "timing_class": 2
+    }
+  ]
+}

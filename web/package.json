@@ -5,7 +5,8 @@
     "test": "node test.mjs",
     "build": "tsc && vite build",
     "lint": "tsc --noEmit && prettier --check src",
-    "unit": "node --experimental-strip-types --test domain.test.mjs yardMotion.test.mjs operations.test.mjs"
+    "unit": "node --experimental-strip-types --test domain.test.mjs yardMotion.test.mjs operations.test.mjs",
+    "build:interview": "tsc && vite build --mode interview --base=/TruckPulse/"
   },
   "type": "module",
   "dependencies": {

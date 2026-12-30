@@ -1,3 +1,4 @@
+import { interview, request } from "./domain";
 import { useEffect, useState } from "react";
 import {
   Route,
@@ -150,7 +151,7 @@ function useRows<T>(url: string, period?: number) {
     const controller = new AbortController();
     const load = async () => {
       try {
-        const r = await fetch(url, { signal: controller.signal });
+        const r = await request(url, { signal: controller.signal });
         if (!r.ok) throw Error();
         const data = await r.json();
         if (!controller.signal.aborted) {
@@ -233,7 +234,9 @@ function Efficiency({ s, fleet, open }: Pick<Props, "s" | "fleet" | "open">) {
               ist(to),
               r.first_ts ? ist(r.first_ts) : "",
               r.last_ts ? ist(r.last_ts) : "",
-              "TruckPulse simulator + Traccar GPS",
+              interview
+                ? "TruckPulse browser simulator"
+                : "TruckPulse simulator + Traccar GPS",
             ]),
           ]),
         ],
@@ -305,10 +308,12 @@ function Efficiency({ s, fleet, open }: Pick<Props, "s" | "fleet" | "open">) {
         </button>
       </div>
       <p>
-        Simulated routes and Traccar GPS. Leave Until blank for the rest of the
-        day. Compare vehicles in the same distance group. Only observed
-        intervals count. The fuel rate requires at least 1 km and complete
-        inputs.
+        {interview
+          ? "Browser simulation of routes and GPS."
+          : "Simulated routes and Traccar GPS."}{" "}
+        Leave Until blank for the rest of the day. Compare vehicles in the same
+        distance group. Only observed intervals count. The fuel rate requires at
+        least 1 km and complete inputs.
       </p>
       {error ? (
         <p>Could not load reports. Try Refresh.</p>
